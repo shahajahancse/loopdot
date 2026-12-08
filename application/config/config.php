@@ -14,8 +14,14 @@
 | path to your installation.
 |
 */
-$config['base_url'] = ((isset($_SERVER['HTTP']) && $_SERVER['HTTP'] == "on") ? "http" : "http");
-$config['base_url'] .= "://".$_SERVER['HTTP_HOST'];
+$is_https = (
+	(!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off') ||
+	(isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
+	(isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') ||
+	(isset($_SERVER['HTTP_CF_VISITOR']) && strpos($_SERVER['HTTP_CF_VISITOR'], '"https"') !== false)
+);
+$config['base_url'] = ($is_https ? "https" : "http");
+$config['base_url'] .= "://".(isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost');
 $config['base_url'] .= str_replace(basename($_SERVER['SCRIPT_NAME']),"",$_SERVER['SCRIPT_NAME']);
 
 /*

@@ -201,7 +201,7 @@
 <style type="text/css">
    @font-face {
     font-family: 'Kalpurush';
-    src: url('<?=base_url()?>awedget/assets/fonts/Kalpurush.ttf') format('truetype');
+    src: url('<?=base_url()?>awedget/assets/fonts/kalpurush.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
   }
@@ -447,7 +447,7 @@
 <script src="<?=base_url()?>awedget/assets/plugins/boostrap-form-wizard/js/jquery.bootstrap.wizard.min.js" type="text/javascript"></script>
 <script src="<?=base_url()?>awedget/assets/plugins/jquery-validation/js/jquery.validate.min.js" type="text/javascript"></script>
 <script src="<?=base_url()?>awedget/assets/plugins/jquery-validation/dist/additional-methods.min.js" type="text/javascript"></script>
-<script src="//oss.maxcdn.com/jquery.mask/1.11.4/jquery.mask.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 <!-- END PAGE LEVEL PLUGINS -->
 <!-- <script src="<?=base_url()?>awedget/assets/js/form_validations.js" type="text/javascript"></script> -->
 <!-- <script src="<?=base_url()?>awedget/assets/plugins/dropzone/dropzone.min.js" type="text/javascript"></script> -->

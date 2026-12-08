@@ -1,4 +1,4 @@
-@import url(http://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700);
+@import url(https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700);
 :-moz-placeholder {
   color: '#333843';
 }
@@ -25,7 +25,7 @@ html {
 }
 @font-face {
   font-family: 'Kalpurush';
-  src: url('../fonts/Kalpurush.ttf') format('truetype');
+  src: url('../fonts/kalpurush.ttf') format('truetype');
   font-weight: normal;
   font-style: normal;
 }
