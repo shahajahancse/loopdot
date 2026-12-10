@@ -848,15 +848,33 @@ class Setup_con extends CI_Controller {
 	}
 	function skill_process()
 	{
-		$crud = new grocery_CRUD();
+		$data['skill_processes'] = $this->db->order_by('id', 'ASC')->get('pr_skill_process')->result();
+		$this->load->view('skill_process_list', $data);
+	}
 
-		$crud->set_table('pr_skill_process');
-		$crud->set_subject('Skill_Process');
-		$crud->display_as( 'Sl' , 'Skill Process' );
-		$crud->unset_delete();
-		$output = $crud->render();
+	function skill_process_add()
+	{
+		$name = trim((string)$this->input->post('skill_process'));
+		if ($name === '') {
+			$this->session->set_flashdata('error', 'Skill Process name is required.');
+		} else {
+			$this->db->insert('pr_skill_process', array('skill_process' => $name));
+			$this->session->set_flashdata('success', 'Skill Process added successfully.');
+		}
+		redirect('setup_con/skill_process');
+	}
 
-		$this->crud_output($output);
+	function skill_process_edit($id = 0)
+	{
+		$id = (int)$id;
+		$name = trim((string)$this->input->post('skill_process'));
+		if ($id <= 0 || $name === '') {
+			$this->session->set_flashdata('error', 'Invalid Skill Process data.');
+		} else {
+			$this->db->where('id', $id)->update('pr_skill_process', array('skill_process' => $name));
+			$this->session->set_flashdata('success', 'Skill Process updated successfully.');
+		}
+		redirect('setup_con/skill_process');
 	}
 
 	function attn_summary_setup()
