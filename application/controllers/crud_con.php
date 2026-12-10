@@ -1004,14 +1004,12 @@ class Crud_con extends CI_Controller {
 	function bnruls_add(){
 
 	 	$this->load->library('form_validation');
-	 	// $data['bnruls'] = $this->crud_model->bnruls_fetch_unit();
-	 	// $data['bnruls'] = $this->crud_model->bnruls_fetch_unit();
-	 	$data['epmtype'] = $this->crud_model->units();
+	 	$data['bnruls'] = $this->crud_model->units();
 	 	$data['epmtype'] = $this->crud_model->emp_type();
 
 	 	// print_r($data);exit('ali');
 
-	 	// $this->form_validation->set_rules('unit', 'bnruls Unit id', 'trim|required');
+	 	$this->form_validation->set_rules('unit', 'Unit', 'trim|required');
 	 	// $this->form_validation->set_rules('emptyp', 'bnruls Emp type', 'trim|required');
 	 	$this->form_validation->set_rules('bfmnth', 'bnruls Bonus first month', 'trim|required');
 	 	$this->form_validation->set_rules('bsmnth', 'bnruls Bonus second month', 'trim|required');
@@ -1061,7 +1059,7 @@ class Crud_con extends CI_Controller {
 
 
 
-			// $this->form_validation->set_rules('unit', 'bnruls Unit id', 'trim|required');
+			$this->form_validation->set_rules('unit', 'Unit', 'trim|required');
 		 	// $this->form_validation->set_rules('emptyp', 'bnruls Emp type', 'trim|required');
 		 	$this->form_validation->set_rules('bfmnth', 'bnruls Bonus first month', 'trim|required');
 		 	$this->form_validation->set_rules('bsmnth', 'bnruls Bonus second month', 'trim|required');

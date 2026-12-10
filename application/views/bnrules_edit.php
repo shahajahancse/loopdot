@@ -43,18 +43,18 @@
       <input type="hidden" name="id"value="<?=$bonus_rules[0]['id'];?>" class="form-control"> 
       
       <div class="form-group">
-           <select name="unit" id= "unit" class="form-control input-lg">
+           <select name="unit" id= "unit" class="form-control input-lg" required>
             <option value="">Select Unit</option>
             <?php 
             // print_r($units);exit('mafiz');
              foreach ($units as $row)
               {
-              	if($row[unit_id]==$bonus_rules[0]['unit_id']){
+              	if($row['unit_id']==$bonus_rules[0]['unit_id']){
               		$select_data="selected";
               	}else{
               		$select_data='';
               	}
-                 echo '<option '.$select_data.'  value="'.$row[unit_id].'">'.$row[unit_name].'</option>';                  
+                 echo '<option '.$select_data.'  value="'.$row['unit_id'].'">'.$row['unit_name'].'</option>';                  
               }
 
              ?>

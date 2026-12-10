@@ -60,13 +60,13 @@
 	  <div class="row">
 	    <div class="col-md-6">
 	     <div class="form-group">
-           <select name="unit" id= "unit" class="form-control input-lg">
+           <select name="unit" id= "unit" class="form-control input-lg" required>
             <option value="">Select Unit</option>
             <?php
             // print_r($bnruls);exit('mafiz');
               foreach ($bnruls as $row)
               {
-                 echo '<option value="'.$row[unit_id].'">'.$row[unit_name]. '</option>';
+                 echo '<option value="'.$row['unit_id'].'">'.$row['unit_name']. '</option>';
               }
 
              ?>
