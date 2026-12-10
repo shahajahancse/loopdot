@@ -702,16 +702,48 @@ class Setup_con extends CI_Controller {
 		 // print_r($pr_weekend_allowance_rules);exit('ali');
 
 		 $param['pr_weekend_allowance_rules'] = $pr_weekend_allowance_rules;
+		 $param['units'] = $this->db->get('pr_units')->result();
+		 $param['designations'] = $this->db->order_by('desig_name', 'ASC')->get('pr_designation')->result();
 		 /* echo "<pre>";
 		 print_r($param);exit('mafiz'); */
 		 $this->load->view('weekend_allowance_list',$param);
+	}
 
+	function weekend_allowance_add()
+	{
+		$rules_name = trim((string)$this->input->post('rules_name'));
+		$unit_id = (int)$this->input->post('unit_id');
+		$allowance_amount = (float)$this->input->post('allowance_amount');
+		$desig_ids = $this->input->post('desig_id');
 
+		if ($rules_name === '' || $unit_id <= 0) {
+			$this->session->set_flashdata('failuer', 'Rules Name and Unit are required.');
+			redirect('setup_con/weekend_allowance_setup');
+			return;
+		}
 
-		// print_r($pr_weekend_allowance_rules);exit('ali');
-		/*$data = array();
-		$data['pr_weekend_allowance_rules'] = $pr_weekend_allowance_rules;
-		$this->load->view('weekend_allowance_list',$data);*/
+		$this->db->insert('pr_weekend_allowance_rules', array(
+			'rules_name' => $rules_name,
+			'unit_id' => $unit_id,
+			'allowance_amount' => $allowance_amount,
+		));
+		$rules_id = $this->db->insert_id();
+
+		if (is_array($desig_ids)) {
+			foreach ($desig_ids as $desig_id) {
+				$desig_id = (int)$desig_id;
+				if ($desig_id > 0) {
+					$this->db->insert('pr_weekend_allowance_level', array(
+						'rules_id' => $rules_id,
+						'desig_id' => $desig_id,
+						'priority' => 0,
+					));
+				}
+			}
+		}
+
+		$this->session->set_flashdata('success', 'Weekend Allowance rule added successfully.');
+		redirect('setup_con/weekend_allowance_setup');
 	}
 	//-------------------------------------------------------------------------------------------------------
 	// CRUD for Allowance Setup
