@@ -613,7 +613,7 @@ class Crud_con extends CI_Controller {
 			{
 
 			$data['pr_attn_bonus'] = $this->crud_model->getattbn($attbnId);
-			print_r($data);
+			// print_r($data);
 
 			$this->load->view('attbn_edit',$data);
 
