@@ -986,6 +986,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_work_off.*,pr_units.unit_name',false);
         $this->db->from('pr_work_off');
         $this->db->join('pr_units','pr_units.unit_id = pr_work_off.unit_id');
+        $this->db->group_by('pr_work_off.id');
         // $this->db->limit($limit,$page);
         return $this->db->get()->result_array();
     }
@@ -1014,6 +1015,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_holiday.*,pr_units.unit_name');
         $this->db->from('pr_holiday');
         $this->db->join('pr_units','pr_units.unit_id = pr_holiday.unit_id');
+        $this->db->group_by('pr_holiday.id');
         // $this->db->limit(10);
         $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1044,6 +1046,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_emp_stop_salary.*,pr_units.unit_name');
         $this->db->from('pr_emp_stop_salary');
         $this->db->join('pr_units','pr_units.unit_id = pr_emp_stop_salary.unit_id');
+        $this->db->group_by('pr_emp_stop_salary.id');
         // $this->db->limit(10);
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1079,6 +1082,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_leave_trans.*,pr_units.unit_name', false);
         $this->db->from('pr_leave_trans');
         $this->db->join('pr_units','pr_units.unit_id = pr_leave_trans.unit_id');
+        $this->db->group_by('pr_leave_trans.id');
         // $this->db->limit(10);
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1111,6 +1115,7 @@ class Crud_model extends CI_Model{
       $this->db->join('pr_units','pr_units.unit_id = pr_emp_left_history.unit_id');
       $this->db->join('pr_emp_per_info as per','per.emp_id = pr_emp_left_history.emp_id');
       $this->db->join('pr_emp_com_info as com','com.emp_id = pr_emp_left_history.emp_id');
+      $this->db->group_by('pr_emp_left_history.left_id');
       // $this->db->group_by('per.emp_id');
       // $this->db->limit(10);
       // $this->db->limit($limit,$start);
