@@ -15,7 +15,7 @@
   <!-- Ionicons -->
   <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/ionicons.min.css">
   <!-- Theme style -->
-  <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/AdminLTE.min.css">
+  <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/AdminLTE.min.css?v=2">
   <!-- iCheck -->
   <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/blue.css">
 
@@ -77,7 +77,7 @@
 <!-- Bootstrap 3.3.6 -->
 <script src="<?=base_url()?>awedget/assets/plugins/boostrap-3.3.7/js/bootstrap.min.js"></script>
 <!-- iCheck -->
-<script src="<?=base_url()?>awedget/assets/plugins/boostrap-3.3.7/js/icheck.min.js"></script>
+<script src="<?=base_url()?>awedget/assets/js/icheck.min.js"></script>
 <script>
   $(function () {
     $('input').iCheck({
