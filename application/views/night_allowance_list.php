@@ -113,6 +113,9 @@ table.dataTable.no-footer {
       <div class="row">
           <div class="col-md-12">
               <div class="col-md-6"><h3 style="margin-top: 0px; margin-bottom: 8px;">Night Allowance</h3></div>
+              <div class="col-md-6 text-right">
+                  <button type="button" class="btn btn-info" data-toggle="modal" data-target="#addNightAllowanceModal">Add Night Allowance</button>
+              </div>
          </div>
       </div>
 
@@ -151,12 +154,7 @@ table.dataTable.no-footer {
                                     <td><?php echo $night_allowance['night_allowance_2nd'] ?></td>
                                     <td><?php echo $night_allowance['desig_name'] ?></td>
                                    </tr>
-                            <?php } }else{?>
-
-                                <tr>
-                                    <td colspan="12">Records not Found</td>
-                                </tr>
-                            <?php }?>
+                            <?php } } ?>
 
                     	</tbody>
                     </table>
@@ -166,16 +164,83 @@ table.dataTable.no-footer {
 
     </div>
 
+      <!-- Add Night Allowance Modal -->
+      <div id="addNightAllowanceModal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+          <form method="post" action="<?php echo base_url('index.php/setup_con/night_allowance_add'); ?>" onsubmit="var btn=this.querySelector('button[type=submit]'); if(btn){btn.disabled=true; btn.innerText='Saving...';}">
+            <div class="modal-content">
+              <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Add Night Allowance</h4>
+              </div>
+              <div class="modal-body">
+                <div class="form-group">
+                  <label for="na_rules_name">Rules Name</label>
+                  <input type="text" class="form-control" id="na_rules_name" name="rules_name" required>
+                </div>
+                <div class="form-group">
+                  <label for="na_unit_id">Unit Name</label>
+                  <select class="form-control" id="na_unit_id" name="unit_id" required>
+                    <option value="">Select Unit</option>
+                    <?php if (!empty($units)): foreach ($units as $u): ?>
+                      <option value="<?php echo (int)$u->unit_id; ?>"><?php echo htmlspecialchars($u->unit_name, ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; endif; ?>
+                  </select>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="na_night_time">Time (HH:MM:SS)</label>
+                      <input type="time" step="1" class="form-control" id="na_night_time" name="night_time" value="23:00:00" required>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="na_night_time_2nd">Night Time 2ND (HH:MM:SS)</label>
+                      <input type="time" step="1" class="form-control" id="na_night_time_2nd" name="night_time_2nd" value="00:00:00" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="na_night_allowance">Night Allowance</label>
+                      <input type="number" class="form-control" id="na_night_allowance" name="night_allowance" value="0" required>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-group">
+                      <label for="na_night_allowance_2nd">Night Allowance 2ND</label>
+                      <input type="number" class="form-control" id="na_night_allowance_2nd" name="night_allowance_2nd" value="0" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="na_desig_id">Designation (Ctrl + Click to select multiple)</label>
+                  <select class="form-control" id="na_desig_id" name="desig_id[]" multiple style="height: 140px;" required>
+                    <?php if (!empty($designations)): foreach ($designations as $d): ?>
+                      <option value="<?php echo (int)$d->desig_id; ?>"><?php echo htmlspecialchars($d->desig_name, ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; endif; ?>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-success">Save</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <script type="text/javascript">
         $(document).ready(function() {
-            $("#mytable").dataTable();
-            $('#mytable_filter').css({"display": "none"})
-            $('#mytable_length').css({"display": "none"})
-            $("#mytable").dataTable();
-            oTable = $('#mytable').DataTable();
+            var oTable = $('#mytable').DataTable();
+            $('#mytable_filter').css({"display": "none"});
+            $('#mytable_length').css({"display": "none"});
             $('#deptSearch').keyup(function(){
-              oTable.search($(this).val()).draw() ;
-            })
+              oTable.search($(this).val()).draw();
+            });
         });
       </script>
 </body>

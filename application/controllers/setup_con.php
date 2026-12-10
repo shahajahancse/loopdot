@@ -643,10 +643,58 @@ class Setup_con extends CI_Controller {
 		 $param['links'] = $this->pagination->create_links();
 
 		$param['pr_night_allowance_rules'] = $pr_night_allowance_rules;
+		$param['units'] = $this->db->get('pr_units')->result();
+		$param['designations'] = $this->db->order_by('desig_name', 'ASC')->get('pr_designation')->result();
 
 		// print_r($pr_night_allowance_rules);exit('ali');
 		$this->load->view('night_allowance_list',$param);
 
+	}
+
+	function night_allowance_add()
+	{
+		$rules_name = trim((string)$this->input->post('rules_name'));
+		$unit_id = (int)$this->input->post('unit_id');
+		$night_time = trim((string)$this->input->post('night_time'));
+		$night_time_2nd = trim((string)$this->input->post('night_time_2nd'));
+		$night_allowance = (int)$this->input->post('night_allowance');
+		$night_allowance_2nd = (int)$this->input->post('night_allowance_2nd');
+		$desig_ids = $this->input->post('desig_id');
+
+		if ($rules_name === '' || $unit_id <= 0) {
+			$this->session->set_flashdata('failuer', 'Rules Name and Unit are required.');
+			redirect('setup_con/night_allowance_setup');
+			return;
+		}
+
+		$max_row = $this->db->select_max('rules_id')->get('pr_night_allowance_rules')->row();
+		$rules_id = ($max_row && $max_row->rules_id) ? ((int)$max_row->rules_id + 1) : 1;
+
+		$this->db->insert('pr_night_allowance_rules', array(
+			'rules_id' => $rules_id,
+			'rules_name' => $rules_name,
+			'unit_id' => $unit_id,
+			'night_time' => $night_time !== '' ? $night_time : '00:00:00',
+			'night_time_2nd' => $night_time_2nd !== '' ? $night_time_2nd : '00:00:00',
+			'night_allowance' => $night_allowance,
+			'night_allowance_2nd' => $night_allowance_2nd,
+		));
+
+		if (is_array($desig_ids)) {
+			foreach ($desig_ids as $desig_id) {
+				$desig_id = (int)$desig_id;
+				if ($desig_id > 0) {
+					$this->db->insert('pr_night_allowance_level', array(
+						'rules_id' => $rules_id,
+						'desig_id' => $desig_id,
+						'priority' => 0,
+					));
+				}
+			}
+		}
+
+		$this->session->set_flashdata('success', 'Night Allowance rule added successfully.');
+		redirect('setup_con/night_allowance_setup');
 	}
 	//-------------------------------------------------------------------------------------------------------
 	// CRUD for Holiday Allowance Setup
