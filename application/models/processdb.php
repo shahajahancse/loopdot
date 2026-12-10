@@ -1328,6 +1328,7 @@ class Processdb extends CI_Model{
 			$query4 = $this->db->get();
 			// /*return*/ echo "<pre>"; print_r($query4->result()); exit;
 
+			$data2 = array();
 			foreach ($query4->result() as $row)
 			{
 				// echo "<pre>"; print_r($row);exit;
@@ -1472,6 +1473,7 @@ class Processdb extends CI_Model{
 
 			$this->db->where($where);
 			$query4 = $this->db->get();
+			$data2 = array();
 			foreach ($query4->result() as $row)
 			{
 				$emp_dob = $row->emp_dob;
