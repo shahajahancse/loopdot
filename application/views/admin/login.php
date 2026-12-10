@@ -16,8 +16,6 @@
   <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/ionicons.min.css">
   <!-- Theme style -->
   <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/AdminLTE.min.css?v=2">
-  <!-- iCheck -->
-  <link rel="stylesheet" href="<?=base_url()?>awedget/assets/css/blue.css">
 
 </head>
 <body class="hold-transition login-page" style="height:0;background-repeat: no-repeat;background: url('<?=base_url()?>awedget/assets/img/pos-background.jpg') no-repeat center fixed">
@@ -76,17 +74,6 @@
 <script src="<?=base_url()?>awedget/assets/plugins/jquery-1.9.1.min.js"></script>
 <!-- Bootstrap 3.3.6 -->
 <script src="<?=base_url()?>awedget/assets/plugins/boostrap-3.3.7/js/bootstrap.min.js"></script>
-<!-- iCheck -->
-<script src="<?=base_url()?>awedget/assets/js/icheck.min.js"></script>
-<script>
-  $(function () {
-    $('input').iCheck({
-      checkboxClass: 'icheckbox_square-blue',
-      radioClass: 'iradio_square-blue',
-      increaseArea: '20%' // optional
-    });
-  });
-</script>
 <script type="text/javascript" >
 $(function($) { // this script needs to be loaded on every page where an ajax POST may happen
     $.ajaxSetup({ data: {'csrf_test_name' : 'b4df53659d7baec0b06216d99a4f9359' }  }); });
