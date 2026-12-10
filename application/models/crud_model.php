@@ -944,6 +944,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_holiday_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         return $this->db->get()->result_array();
     }
 
