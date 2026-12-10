@@ -146,12 +146,7 @@ table.dataTable.no-footer {
                                     <td><?php echo $weekend_allowance['allowance_amount'] ?></td>
                                     <td><?php echo $weekend_allowance['desig_name'] ?></td>
                                    </tr>
-                            <?php } }else{?>
-
-                                <tr>
-                                    <td colspan="12">Records not Found</td>
-                                </tr>
-                            <?php }?>
+                            <?php } } ?>
 
                     	</tbody>
                     </table>
@@ -163,14 +158,12 @@ table.dataTable.no-footer {
 
       <script type="text/javascript">
         $(document).ready(function() {
-            $("#mytable").dataTable();
-            $('#mytable_filter').css({"display": "none"})
-            $('#mytable_length').css({"display": "none"})
-            $("#mytable").dataTable();
-            oTable = $('#mytable').DataTable();
+            var oTable = $('#mytable').DataTable();
+            $('#mytable_filter').css({"display": "none"});
+            $('#mytable_length').css({"display": "none"});
             $('#deptSearch').keyup(function(){
-              oTable.search($(this).val()).draw() ;
-            })
+              oTable.search($(this).val()).draw();
+            });
         });
       </script>
 </body>
