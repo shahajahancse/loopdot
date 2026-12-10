@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skill Process</title>
+  <link rel="shortcut icon" href="<?php echo base_url('awedget/assets/img/loopdot.png'); ?>" />
   <link rel="stylesheet" href="<?php echo base_url('/assets/bootstrap/css/bootstrap.min.css'); ?>">
-  <link rel="stylesheet" href="<?php echo base_url('/css/dataTables.min.css'); ?>">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.min.css">
   <script src="<?php echo base_url('/js/jquery-3.5.1.min.js'); ?>"></script>
   <script src="<?php echo base_url('/js/dataTables.min.js'); ?>"></script>
   <script src="<?php echo base_url('/assets/bootstrap/js/bootstrap.js'); ?>"></script>
