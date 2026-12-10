@@ -722,12 +722,15 @@ class Setup_con extends CI_Controller {
 			return;
 		}
 
+		$max_row = $this->db->select_max('rules_id')->get('pr_weekend_allowance_rules')->row();
+		$rules_id = ($max_row && $max_row->rules_id) ? ((int)$max_row->rules_id + 1) : 1;
+
 		$this->db->insert('pr_weekend_allowance_rules', array(
+			'rules_id' => $rules_id,
 			'rules_name' => $rules_name,
 			'unit_id' => $unit_id,
 			'allowance_amount' => $allowance_amount,
 		));
-		$rules_id = $this->db->insert_id();
 
 		if (is_array($desig_ids)) {
 			foreach ($desig_ids as $desig_id) {
