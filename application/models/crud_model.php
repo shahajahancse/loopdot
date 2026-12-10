@@ -956,6 +956,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_deduct.*,pr_units.unit_name');
         $this->db->from('pr_deduct');
         $this->db->join('pr_units','pr_units.unit_id = pr_deduct.unit_id');
+        $this->db->group_by('pr_deduct.deduct_id');
         return $this->db->get()->result_array();
     }
 
