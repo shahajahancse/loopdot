@@ -56,7 +56,7 @@
 
   <h3>Create Bonus Rules</h3>
   <hr>
-  <form enctype="multipart/form-data" method="post" name="creatbonusrules" action="<?php echo base_url().'index.php/crud_con/bnruls_add'?>">
+  <form enctype="multipart/form-data" method="post" name="creatbonusrules" action="<?php echo base_url().'index.php/crud_con/bnruls_add'?>" onsubmit="var btn = this.querySelector('button'); if(btn){btn.disabled=true; btn.innerText='Saving...';}">
 	  <div class="row">
 	    <div class="col-md-6">
 	     <div class="form-group">
@@ -81,7 +81,7 @@
             // print_r($epmtype);exit('mafiz');
               foreach ($epmtype as $row)
               {
-                 echo '<option value="'.$row[emp_sts].'">'.$row[emp_sts].'</option>';
+                 echo '<option value="'.$row['emp_sts'].'">'.$row['emp_sts'].'</option>';
               }
 
              ?>
