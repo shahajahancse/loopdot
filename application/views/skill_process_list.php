@@ -30,7 +30,7 @@
         </div>
         <div class="collapse navbar-collapse">
           <ul class="nav navbar-nav">
-            <li class="active"><a href="<?php echo base_url('index.php/payroll_con'); ?>">Home</a></li>
+            <li class="active"><a target="_top" href="<?php echo base_url('index.php/payroll_con'); ?>">Home</a></li>
           </ul>
           <div class="pull-right" style="padding-top: 8px;">
             <button type="button" class="btn btn-success btn-sm" data-toggle="modal" data-target="#addSkillModal">
