@@ -841,6 +841,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_bonus_rules.*, pr_units.unit_name',false);
         $this->db->from('pr_bonus_rules');
         $this->db->join('pr_units','pr_units.unit_id = pr_bonus_rules.unit_id','left');
+        $this->db->group_by('pr_bonus_rules.id');
         // $this->db->limit($limit,$start);
         return $this->db->get()->result_array();
     }
@@ -905,6 +906,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_weekend_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
         // print_r($query);exit('ali');
@@ -925,6 +927,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_night_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         // $this->db->limit($limit,$start);
         return $this->db->get()->result_array();
     }
