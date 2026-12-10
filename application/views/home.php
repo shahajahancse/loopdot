@@ -34,7 +34,7 @@
   <link href="<?=base_url()?>awedget/assets/croper/css/main.css" rel="stylesheet" >
 
   <!-- BEGIN CSS TEMPLATE -->
-  <link href="<?=base_url()?>awedget/assets/css/style.css" rel="stylesheet" type="text/css"/>
+  <link href="<?=base_url()?>awedget/assets/css/style.css?v=2" rel="stylesheet" type="text/css"/>
   <link href="<?=base_url()?>awedget/assets/css/responsive.css" rel="stylesheet" type="text/css"/>
   <link href="<?=base_url()?>awedget/assets/css/custom-icon-set.css" rel="stylesheet" type="text/css"/>
   <script src="<?=base_url()?>awedget/assets/plugins/jquery-1.9.1.min.js" type="text/javascript"></script>
