@@ -8380,52 +8380,44 @@ class Grid_model extends CI_Model{
 			// Process 1
 			if (!empty($rows->skill_process_one) && isset($process_map[$rows->skill_process_one])) {
 				$p_text = $process_map[$rows->skill_process_one];
-				if (!empty($rows->hour_one) && $rows->hour_one > 0) {
-					$p_text .= " (" . $rows->hour_one . ")";
-				}
 				$data["process_1"][] = $p_text;
 			} else {
 				$data["process_1"][] = '0';
 			}
+			$data["process_1_hour"][] = isset($rows->hour_one) ? $rows->hour_one : 0;
 
 			// Process 2
 			if (!empty($rows->skill_process_two) && isset($process_map[$rows->skill_process_two])) {
 				$p_text = $process_map[$rows->skill_process_two];
-				if (!empty($rows->hour_two) && $rows->hour_two > 0) {
-					$p_text .= " (" . $rows->hour_two . ")";
-				}
 				$data["process_2"][] = $p_text;
 			} else {
 				$data["process_2"][] = '0';
 			}
+			$data["process_2_hour"][] = isset($rows->hour_two) ? $rows->hour_two : 0;
 
 			// Process 3
 			if (!empty($rows->skill_process_three) && isset($process_map[$rows->skill_process_three])) {
 				$p_text = $process_map[$rows->skill_process_three];
-				if (!empty($rows->hour_three) && $rows->hour_three > 0) {
-					$p_text .= " (" . $rows->hour_three . ")";
-				}
 				$data["process_3"][] = $p_text;
 			} else {
 				$data["process_3"][] = '0';
 			}
+			$data["process_3_hour"][] = isset($rows->hour_three) ? $rows->hour_three : 0;
 
 			// Process 4
 			if (!empty($rows->skill_process_four) && isset($process_map[$rows->skill_process_four])) {
 				$p_text = $process_map[$rows->skill_process_four];
-				if (!empty($rows->hour_four) && $rows->hour_four > 0) {
-					$p_text .= " (" . $rows->hour_four . ")";
-				}
 				$data["process_4"][] = $p_text;
 			} else {
 				$data["process_4"][] = '0';
 			}
+			$data["process_4_hour"][] = isset($rows->hour_four) ? $rows->hour_four : 0;
 
 			$emp_processes = array();
-			if ($data["process_1"][count($data["process_1"])-1] !== '0') $emp_processes[] = $data["process_1"][count($data["process_1"])-1];
-			if ($data["process_2"][count($data["process_2"])-1] !== '0') $emp_processes[] = $data["process_2"][count($data["process_2"])-1];
-			if ($data["process_3"][count($data["process_3"])-1] !== '0') $emp_processes[] = $data["process_3"][count($data["process_3"])-1];
-			if ($data["process_4"][count($data["process_4"])-1] !== '0') $emp_processes[] = $data["process_4"][count($data["process_4"])-1];
+			if ($data["process_1"][count($data["process_1"])-1] !== '0') $emp_processes[] = $data["process_1"][count($data["process_1"])-1] . (!empty($rows->hour_one) && $rows->hour_one > 0 ? " (" . $rows->hour_one . ")" : "");
+			if ($data["process_2"][count($data["process_2"])-1] !== '0') $emp_processes[] = $data["process_2"][count($data["process_2"])-1] . (!empty($rows->hour_two) && $rows->hour_two > 0 ? " (" . $rows->hour_two . ")" : "");
+			if ($data["process_3"][count($data["process_3"])-1] !== '0') $emp_processes[] = $data["process_3"][count($data["process_3"])-1] . (!empty($rows->hour_three) && $rows->hour_three > 0 ? " (" . $rows->hour_three . ")" : "");
+			if ($data["process_4"][count($data["process_4"])-1] !== '0') $emp_processes[] = $data["process_4"][count($data["process_4"])-1] . (!empty($rows->hour_four) && $rows->hour_four > 0 ? " (" . $rows->hour_four . ")" : "");
 			$data["process"][] = !empty($emp_processes) ? implode(', ', $emp_processes) : '0';
 		}
 		/*echo "<pre>";

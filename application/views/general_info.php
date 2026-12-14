@@ -45,6 +45,9 @@ table tr,table td,table th{
 </div>
 
 <?php 
+// echo "<pre>";
+// print_r($values);
+// echo "</pre>";
 $row_count=count($values["emp_name"]);
 $per_page_id = 8;
 if($row_count > $per_page_id)
@@ -69,7 +72,7 @@ for ( $counter = 1; $counter <= $page; $counter ++)
 
 <tr height="85px">
 
-<td colspan="26" style="text-align:center; white-space: normal;">
+<td colspan="30" style="text-align:center; white-space: normal;">
  
 <?php
 $this->load->view("head_english");?>
@@ -97,9 +100,13 @@ Section Wise All Employee List
 <th>Desi.</th>
 <th>Line.</th>
 <th>Process 1</th>
+<th>P/H</th>
 <th>Process 2</th>
+<th>P/H</th>
 <th>Process 3</th>
+<th>P/H</th>
 <th>Process 4</th>
+<th>P/H</th>
 <th>Date of Birth</th>
 <th>Joining Date</th>
 <th>Sal. Grade</th>
@@ -206,17 +213,33 @@ Section Wise All Employee List
 	echo "<td style='text-align:center;'>";
 	echo !empty($values["process_1"][$k]) ? $values["process_1"][$k] : '0';
 	echo "</td>";
-	
+
+	echo "<td style='text-align:center;'>";
+	echo $values["process_1_hour"][$k];
+	echo "</td>";
+
 	echo "<td style='text-align:center;'>";
 	echo !empty($values["process_2"][$k]) ? $values["process_2"][$k] : '0';
 	echo "</td>";
 	
 	echo "<td style='text-align:center;'>";
+	echo $values["process_2_hour"][$k];
+	echo "</td>";
+
+	echo "<td style='text-align:center;'>";
 	echo !empty($values["process_3"][$k]) ? $values["process_3"][$k] : '0';
+	echo "</td>";
+
+	echo "<td style='text-align:center;'>";
+	echo $values["process_3_hour"][$k];
 	echo "</td>";
 	
 	echo "<td style='text-align:center;'>";
 	echo !empty($values["process_4"][$k]) ? $values["process_4"][$k] : '0';
+	echo "</td>";
+
+	echo "<td style='text-align:center;'>";
+	echo $values["process_4_hour"][$k];
 	echo "</td>";
 	
 	
