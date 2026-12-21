@@ -476,6 +476,7 @@ class Grid_con extends CI_Controller {
 					$this->db->where("unit_id",$get_session_user_unit);
 				}*/
 				//$this->db->where_in('pr_emp_com_info.emp_cat_id',$emp_cat_id);
+				$this->db->group_by("pr_emp_com_info.emp_id");
 				$this->db->order_by("pr_emp_com_info.emp_id");
 				$query = $this->db->get();
 				// echo count($query->result_array()); exit();
@@ -539,6 +540,7 @@ class Grid_con extends CI_Controller {
 		{
 			$this->db->where("pr_emp_com_info.emp_sts_id", $position);
 		}
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$this->db->order_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
@@ -596,6 +598,7 @@ class Grid_con extends CI_Controller {
 			$this->db->where("pr_emp_shift_log.out_time", '00:00:00');
 			$this->db->where("pr_emp_shift_log.in_time !=", '00:00:00');
 		}
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$this->db->order_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		$i = 0;
