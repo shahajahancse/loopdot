@@ -60,6 +60,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_per_info.emp_id = pr_emp_add.emp_id');
 		$this->db->where("pr_pay_scale_sheet.salary_month = '$sal_year_month'");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -108,6 +109,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_per_info.emp_id = pr_emp_add.emp_id');
 		$this->db->where("pr_pay_scale_sheet_com.salary_month = '$sal_year_month'");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -137,6 +139,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_edu.emp_id');
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_skill.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		return $query->result();
@@ -164,6 +167,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_sal_gra_id = pr_grade.gr_id');
 		//$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		return $query->result();
@@ -195,6 +199,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_skill.emp_id');
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_edu.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		return $query->result();
@@ -232,6 +237,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 		$this->db->where('pr_emp_per_info.emp_blood = pr_emp_blood_groups.blood_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		//echo $this->db->last_query();
@@ -609,6 +615,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_skill.emp_id');
 		$this->db->where('pr_emp_com_info.emp_desi_id = pr_emp_job_desc.emp_desig_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		return $query->result();
@@ -633,6 +640,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_dept_id = pr_dept.dept_id');
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -656,6 +664,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_dept_id = pr_dept.dept_id');
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -688,6 +697,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 			$this->db->where('pr_emp_com_info.emp_id = pr_pay_scale_sheet_com.emp_id');
 			$this->db->order_by("pr_emp_com_info.emp_id");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -727,6 +737,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 		//$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 
@@ -751,6 +762,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_dept_id = pr_dept.dept_id');
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		return $query = $this->db->get();
 
 	}
@@ -774,6 +786,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_dept_id = pr_dept.dept_id');
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 
@@ -807,6 +820,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_emp_resign_history.resign_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->where("pr_emp_com_info.emp_join_date <=",$check_date);
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo "<pre>";
 		//print_r($query->result_array());
@@ -2160,6 +2174,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_line_id = pr_line_num.line_id');
 		$this->db->order_by("pr_line_num.line_name");
 		$this->db->order_by("pr_attn_monthly.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		/*
@@ -3035,6 +3050,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		// $this->db->order_by("pr_section.sec_name");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		if($query->num_rows() == 0)
 		{
@@ -3063,6 +3079,7 @@ class Grid_model extends CI_Model{
 					$this->db->join('pr_id_proxi',"pr_id_proxi.emp_id = pr_emp_com_info.emp_id",'LEFT');
 					$this->db->where("pr_emp_com_info.emp_id",$rows->emp_id);
 
+					$this->db->group_by("pr_emp_com_info.emp_id");
 					$query1 = $this->db->get();
 					foreach($query1->result_array() as $row)
 					{
@@ -3400,6 +3417,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_emp_com_info.emp_id = pr_id_proxi.emp_id");
 			$this->db->where_in("pr_emp_com_info.emp_id",$grid_emp_id);
 			$this->db->order_by("pr_section.sec_name");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query1 = $this->db->get();
 
 			foreach($query1->result_array() as $rows)
@@ -3479,6 +3497,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_emp_com_info.emp_id = pr_id_proxi.emp_id");
 			$this->db->where_in("pr_emp_com_info.emp_id",$grid_emp_id);
 			$this->db->order_by("pr_section.sec_name");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query1 = $this->db->get();
 
 			foreach($query1->result_array() as $rows)
@@ -3557,6 +3576,7 @@ class Grid_model extends CI_Model{
 			$this->db->where_in("pr_emp_com_info.emp_id",$grid_emp_id);
 			$this->db->order_by("pr_section.sec_name");
 			$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query1 = $this->db->get();
 
 			foreach($query1->result_array() as $rows)
@@ -3807,6 +3827,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $query->num_rows();
 
@@ -3952,6 +3973,7 @@ class Grid_model extends CI_Model{
 		//$this->db->where('pr_emp_com_info.upazila_id = pr_upazila.upz_id');
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4008,6 +4030,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_left_history.left_date <=', $newDate);
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		/*echo "<pre>";
 		print_r($query->result()); exit();*/
@@ -4089,6 +4112,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4132,6 +4156,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_left_history.left_date', $newDate);
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4167,6 +4192,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4208,6 +4234,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_left_history.left_date', $newDate);
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4276,6 +4303,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 		$this->db->where('pr_emp_com_info.emp_id = pr_pay_scale_sheet.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4316,6 +4344,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 			$this->db->where('pr_emp_com_info.emp_id = pr_pay_scale_sheet.emp_id');
 			$this->db->order_by("pr_emp_com_info.emp_id");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4357,6 +4386,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 			$this->db->where('pr_emp_com_info.emp_id = pr_pay_scale_sheet_com.emp_id');
 			$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4539,6 +4569,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_line_id = pr_line_num.line_id');
 		$this->db->where('pr_units.unit_id = pr_emp_com_info.unit_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		if($query->num_rows() == 0)
@@ -4597,6 +4628,7 @@ class Grid_model extends CI_Model{
 			$this->db->join('pr_id_proxi','pr_id_proxi.emp_id = pr_emp_com_info.emp_id','LEFT');
 			$this->db->where('pr_emp_com_info.emp_id', $emp_id);
 
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 			//$this->db->last_query();
 			//echo " ";
@@ -5154,6 +5186,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_emp_com_info.emp_line_id = pr_line_num.line_id');
 			$this->db->where('pr_emp_per_info.emp_id = pr_emp_com_info.emp_id');
 			$this->db->where('pr_id_proxi.emp_id = pr_emp_com_info.emp_id');
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query2 = $this->db->get();
 			
 			//echo $this->db->last_query();
@@ -5426,6 +5459,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_line_id = pr_line_num.line_id');
 		$this->db->where('pr_emp_per_info.emp_id = pr_emp_com_info.emp_id');
 		$this->db->where('pr_id_proxi.emp_id = pr_emp_com_info.emp_id');
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -5471,6 +5505,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_emp_com_info.emp_line_id = pr_line_num.line_id');
 			$this->db->where('pr_emp_per_info.emp_id = pr_emp_com_info.emp_id');
 			$this->db->where('pr_id_proxi.emp_id = pr_emp_com_info.emp_id');
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query2 = $this->db->get();
 
 			//echo $this->db->last_query();
@@ -6037,6 +6072,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 		$this->db->where('pr_emp_per_info.emp_blood = pr_emp_blood_groups.blood_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		//echo $this->db->last_query();
@@ -7202,6 +7238,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_pay_scale_sheet.line_id',$line_id);
 
 		$data = array();
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		// echo $this->db->last_query();
 		foreach($query->result() as $rows){
@@ -7962,6 +7999,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_pay_scale_sheet.stop_salary", $stop_salary);
 		}
 
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($check == "count")
@@ -7996,6 +8034,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_pay_scale_sheet.stop_salary", $stop_salary);
 		}
 
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($check == "count")
@@ -8212,6 +8251,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_festival_bonus_sheet.emp_status", $status);
 		}
 
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($check == "count")
@@ -8242,6 +8282,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_festival_bonus_sheet.emp_status", $status);
 		}
 
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($check == "count")
@@ -8314,6 +8355,7 @@ class Grid_model extends CI_Model{
 		$this->db->join('pr_work_process','pr_work_process.id = pr_emp_com_info.work_process_id','LEFT');
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		foreach($query->result() as $rows)
@@ -8533,6 +8575,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_sal_gra_id = pr_grade.gr_id');
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 
@@ -8574,6 +8617,7 @@ class Grid_model extends CI_Model{
 
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		//return $query->result();
@@ -8645,6 +8689,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_skill.emp_id');
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_edu.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		return $query->result();
@@ -8677,6 +8722,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_skill.emp_id');
 		$this->db->where('pr_emp_com_info.emp_id = pr_emp_edu.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		return $query = $this->db->get();
 
 	}
@@ -8719,6 +8765,7 @@ class Grid_model extends CI_Model{
 
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		//print_r($query) ;
@@ -8782,6 +8829,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_dept_id = pr_dept.dept_id');
 		$this->db->where('pr_emp_com_info.emp_sec_id = pr_section.sec_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		if($query->num_rows() == 0){
 			return "Employee ID range does not exist!";
@@ -8820,6 +8868,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_position_id = pr_emp_position.posi_id');
 		$this->db->where('pr_emp_per_info.emp_blood = pr_emp_blood_groups.blood_id');
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		//echo $this->db->last_query();
@@ -8872,6 +8921,7 @@ class Grid_model extends CI_Model{
 
 
 		$this->db->order_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		// echo $this->db->last_query(); exit;
 		//return $query->result();
@@ -9008,6 +9058,7 @@ class Grid_model extends CI_Model{
 
 		//$this->db->order_by("pr_section.sec_name","ASC");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		// echo $this->db->last_query();exit;
 
@@ -9065,6 +9116,7 @@ class Grid_model extends CI_Model{
 		//$this->db->order_by("pr_section.sec_name","ASC");
 		//$this->db->order_by("pr_line_num.line_name","ASC");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		//$put = $query->result_array();
@@ -9124,6 +9176,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_emp_resign_history.resign_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_section.absent_report_index","ASC");
 		//$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		//echo $this->db->last_query();exit();
@@ -9182,6 +9235,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->where("pr_emp_resign_history.resign_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		foreach($query->result() as $rows)
@@ -9223,6 +9277,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_emp_resign_history.emp_id = pr_emp_com_info.emp_id");
 		$this->db->where("pr_emp_resign_history.resign_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_emp_com_info.emp_sec_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $row){
@@ -9260,6 +9315,7 @@ class Grid_model extends CI_Model{
 			$this->db->where("pr_pay_scale_sheet.salary_month = '$resign_sal_month'");
 			// $this->db->order_by("pr_section.sec_name","ASC");
 			$this->db->order_by("pr_emp_com_info.emp_sec_id","ASC");
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 
 			//echo $this->db->last_query();exit();
@@ -9320,6 +9376,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_emp_left_history.emp_id = pr_emp_com_info.emp_id");
 		$this->db->where("pr_emp_left_history.left_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_emp_com_info.emp_sec_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $row){
@@ -9357,6 +9414,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_pay_scale_sheet.salary_month = '$left_sal_month'");
 		// $this->db->order_by("pr_section.absent_report_index");
 		$this->db->order_by("pr_emp_com_info.emp_sec_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		//echo $this->db->last_query();exit();
@@ -9433,6 +9491,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_emp_left_history.left_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_section.absent_report_index","ASC");
 		// $this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $query->num_rows();
 
@@ -9491,6 +9550,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->where("pr_emp_left_history.left_date BETWEEN '$grid_firstdate' and '$grid_seconddate'");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $query->num_rows();
 
@@ -9572,6 +9632,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $query->num_rows();
 
@@ -10296,6 +10357,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $rows)
@@ -10379,6 +10441,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $rows)
@@ -10458,6 +10521,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $rows)
@@ -10968,6 +11032,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 
 		foreach($query->result() as $rows)
@@ -11061,6 +11126,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_com_info.emp_id = pr_id_proxi.emp_id');
 		$this->db->where('pr_emp_shift.shift_id = pr_emp_com_info.emp_shift');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		foreach($query->result() as $rows)
@@ -11165,6 +11231,7 @@ class Grid_model extends CI_Model{
 			$this->db->where('pr_id_proxi.emp_id = pr_emp_com_info.emp_id');
 			$this->db->where('pr_emp_per_info.emp_id', $emp_id);
 
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 			foreach($query->result() as $row)
 			{
@@ -11376,6 +11443,7 @@ class Grid_model extends CI_Model{
 			$this->db->join('pr_line_num','pr_line_num.line_id = pr_emp_com_info.emp_line_id','LEFT');
 			$this->db->join('pr_id_proxi','pr_id_proxi.emp_id = pr_emp_com_info.emp_id','LEFT');
 			$this->db->where('pr_emp_com_info.emp_id', $emp_id);
+			$this->db->group_by("pr_emp_com_info.emp_id");
 			$query = $this->db->get();
 
 			foreach($query->result() as $row)

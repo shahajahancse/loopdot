@@ -254,6 +254,7 @@ class Common_model extends CI_Model{
 		if($w_type !="Select"){$this->db->where("pr_emp_com_info.salary_draw", $w_type);}
 		if($status !="ALL" ){$this->db->where("pr_pay_scale_sheet.emp_status", $status);}
 		if($position !="Select"){$this->db->where("pr_emp_com_info.emp_sts_id", $position);}
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$this->db->order_by('pr_emp_per_info.emp_id');
 		$query = $this->db->get();
 		//echo $query->num_rows();
@@ -297,6 +298,7 @@ class Common_model extends CI_Model{
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_left_emp);
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_resign_emp);
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_promote_emp);
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$query = $this->db->get();
 		return $query;
 		/*echo $this->db->last_query();
@@ -345,6 +347,7 @@ class Common_model extends CI_Model{
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_left_emp);
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_resign_emp);
 		//$this->db->where_not_in('pr_emp_com_info.emp_id',$get_promote_emp);
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$query = $this->db->get();
 		return $query;
 	}
@@ -380,6 +383,7 @@ class Common_model extends CI_Model{
 			$this->db->where("pr_emp_per_info.emp_sex", $sex);
 		}
 		$this->db->where("trim(substr(pr_emp_left_history.left_date,1,7)) = '$salary_month'");
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$query = $this->db->get();
 		return $query;
 		/*echo $this->db->last_query();
@@ -422,6 +426,7 @@ class Common_model extends CI_Model{
 			$this->db->where("pr_emp_per_info.emp_sex", $sex);
 		}
 		$this->db->where("trim(substr(pr_emp_resign_history.resign_date,1,7)) = '$salary_month'");
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$query = $this->db->get();
 		return $query;
 
@@ -454,6 +459,7 @@ class Common_model extends CI_Model{
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_left_emp);
 		$this->db->where_not_in('pr_emp_com_info.emp_id',$get_resign_emp);
 		//$this->db->where_not_in('pr_emp_com_info.emp_id',$get_promote_emp);
+		$this->db->group_by('pr_emp_com_info.emp_id');
 		$query = $this->db->get();
 		return $query;
 		/*foreach ($query->result() as $row)
