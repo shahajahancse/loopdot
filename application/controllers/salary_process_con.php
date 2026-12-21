@@ -102,7 +102,7 @@ class Salary_process_con extends CI_Controller {
 		$month = $this->input->post('month');
 		$year = $this->input->post('year');
 		$process_check = $this->input->post('process_check');
-		$grid_emp_id = explode('xxx', $grid_emp_id);
+		$grid_emp_id = array_unique(explode('xxx', $grid_emp_id));
 
 		// print_r($grid_emp_id);exit;
 		$this->load->model('common_model');

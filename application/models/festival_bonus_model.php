@@ -27,6 +27,7 @@ class Festival_bonus_model extends CI_Model{
 		// $this->db->where("emp_id","11000026");
 		// $this->db->where("emp_id","11000714");
 		//$this->db->where("emp_cat_id","4");
+		$this->db->group_by("emp_id");
 		$this->db->order_by("emp_id");
 		$query = $this->db->get("pr_emp_com_info");
 		

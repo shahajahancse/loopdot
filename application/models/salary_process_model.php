@@ -59,6 +59,7 @@ class Salary_process_model extends CI_Model{
 		$this->db->select("emp_id,emp_desi_id,emp_join_date,salary_type,emp_sec_id,emp_line_id,emp_dept_id,emp_cat_id,floor_id,ot_entitle,com_gross_sal,gross_sal,emp_sal_gra_id,salary_draw,transport");
 		$this->db->where("unit_id",$unit_id);
 		$this->db->where_in("emp_id",$grid_emp_id);
+		$this->db->group_by("emp_id");
 		$this->db->order_by("emp_id");
 		$query = $this->db->get("pr_emp_com_info");
 
