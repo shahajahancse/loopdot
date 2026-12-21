@@ -258,7 +258,7 @@ class Grid_model extends CI_Model{
 	function incre_prom_report_db($grid_firstdate,$grid_emp_id)
 	{
 		$data = array();
-		foreach($grid_emp_id as $emp_id)
+		foreach(array_unique($grid_emp_id) as $emp_id)
 		{
 			//echo $emp_id;
 			$this->db->select('*');
@@ -322,7 +322,7 @@ class Grid_model extends CI_Model{
 		//echo $grid_firstdate;
 		//echo $search_year_month = substr($grid_firstdate,0,7);
 		$data = array();
-		foreach($grid_emp_id as $emp_id)
+		foreach(array_unique($grid_emp_id) as $emp_id)
 		{
 			//echo $emp_id;
 			$this->db->select('*');
@@ -386,7 +386,7 @@ class Grid_model extends CI_Model{
 		//echo $grid_firstdate;
 		//echo $search_year_month = substr($grid_firstdate,0,7);
 		$data = array();
-		foreach($grid_emp_id as $emp_id)
+		foreach(array_unique($grid_emp_id) as $emp_id)
 		{
 			//echo $emp_id;
 			$this->db->select('*');
@@ -4530,7 +4530,7 @@ class Grid_model extends CI_Model{
 		$this->db->join('pr_emp_skill','pr_emp_com_info.emp_id = pr_emp_skill.emp_id','LEFT');
 		$this->db->join('pr_emp_nid_wk_typ','pr_emp_com_info.wk_type_id = pr_emp_nid_wk_typ.id','LEFT');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
-		// $this->db->group_by("pr_emp_com_info.emp_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 
 		//echo $this->db->last_query();
 		$query = $this->db->get();
@@ -5029,7 +5029,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_per_info.emp_id = pr_emp_com_info.emp_id');
 		$this->db->where('pr_emp_per_info.emp_id = pr_attn_monthly.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
-		// $this->db->group_by('pr_attn_monthly.emp_id');
+		$this->db->group_by('pr_attn_monthly.emp_id');
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($query->num_rows > 0)
@@ -5073,7 +5073,7 @@ class Grid_model extends CI_Model{
 		$this->db->where('pr_emp_per_info.emp_id = pr_emp_com_info.emp_id');
 		$this->db->where('pr_emp_per_info.emp_id = pr_attn_monthly.emp_id');
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
-		// $this->db->group_by('pr_attn_monthly.emp_id');
+		$this->db->group_by('pr_attn_monthly.emp_id');
 		$query = $this->db->get();
 		//echo $this->db->last_query();
 		if($query->num_rows > 0)
@@ -6124,7 +6124,7 @@ class Grid_model extends CI_Model{
 		// $this->db->order_by("pr_emp_com_info.emp_id","ASC");
 		$this->db->order_by("pr_designation.desig_name","ASC");
 
-		// $this->db->group_by("pr_pay_scale_sheet_com.emp_id");
+		$this->db->group_by("pr_pay_scale_sheet_com.emp_id");
 		$query = $this->db->get();
 		/*echo "<pre>";
 		print_r($query->result_array());
@@ -6165,7 +6165,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_pay_scale_sheet.salary_month = '$sal_year_month'");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
 		// $this->db->order_by("pr_designation.desig_name");
-		// $this->db->group_by("pr_pay_scale_sheet.emp_id");
+		$this->db->group_by("pr_pay_scale_sheet.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -6237,7 +6237,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_pay_scale_sheet_com.salary_month = '$sal_year_month'");
 		$this->db->order_by("pr_emp_com_info.emp_id");
 		$this->db->order_by("pr_designation.desig_name","ASC");
-		// $this->db->group_by("pr_pay_scale_sheet_com.emp_id");
+		$this->db->group_by("pr_pay_scale_sheet_com.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -6273,7 +6273,7 @@ class Grid_model extends CI_Model{
 		// $this->db->order_by("pr_emp_com_info.emp_id");
 		// $this->db->order_by("pr_designation.desig_name");
 		$this->db->order_by("pr_section.sec_id","ASC");
-		// $this->db->group_by("pr_pay_scale_sheet.emp_id");
+		$this->db->group_by("pr_pay_scale_sheet.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 	}
@@ -6425,7 +6425,7 @@ class Grid_model extends CI_Model{
 		$this->db->where("pr_festival_bonus_sheet.bonus_amount != 0 ");
 		$this->db->order_by("pr_emp_com_info.emp_id","ASC");
 		// $this->db->order_by("pr_designation.desig_name");
-		// $this->db->group_by("pr_festival_bonus_sheet.emp_id");
+		$this->db->group_by("pr_festival_bonus_sheet.emp_id");
 		$query = $this->db->get();
 		return $query->result();
 
