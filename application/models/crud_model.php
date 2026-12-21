@@ -841,6 +841,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_bonus_rules.*, pr_units.unit_name',false);
         $this->db->from('pr_bonus_rules');
         $this->db->join('pr_units','pr_units.unit_id = pr_bonus_rules.unit_id','left');
+        $this->db->group_by('pr_bonus_rules.id');
         // $this->db->limit($limit,$start);
         return $this->db->get()->result_array();
     }
@@ -905,6 +906,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_weekend_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
         // print_r($query);exit('ali');
@@ -925,6 +927,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_night_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         // $this->db->limit($limit,$start);
         return $this->db->get()->result_array();
     }
@@ -941,6 +944,7 @@ class Crud_model extends CI_Model{
         $this->db->join('pr_units units','units.unit_id = rules.unit_id','LEFT');
         $this->db->join('pr_holiday_allowance_level level','level.rules_id = rules.rules_id','LEFT');
         $this->db->join('pr_designation desig','desig.desig_id = level.desig_id','LEFT');
+        $this->db->group_by(array('rules.rules_id', 'level.desig_id'));
         return $this->db->get()->result_array();
     }
 
@@ -952,6 +956,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_deduct.*,pr_units.unit_name');
         $this->db->from('pr_deduct');
         $this->db->join('pr_units','pr_units.unit_id = pr_deduct.unit_id');
+        $this->db->group_by('pr_deduct.deduct_id');
         return $this->db->get()->result_array();
     }
 
@@ -981,6 +986,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_work_off.*,pr_units.unit_name',false);
         $this->db->from('pr_work_off');
         $this->db->join('pr_units','pr_units.unit_id = pr_work_off.unit_id');
+        $this->db->group_by('pr_work_off.id');
         // $this->db->limit($limit,$page);
         return $this->db->get()->result_array();
     }
@@ -1009,6 +1015,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_holiday.*,pr_units.unit_name');
         $this->db->from('pr_holiday');
         $this->db->join('pr_units','pr_units.unit_id = pr_holiday.unit_id');
+        $this->db->group_by('pr_holiday.id');
         // $this->db->limit(10);
         $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1039,6 +1046,7 @@ class Crud_model extends CI_Model{
         $this->db->select('pr_emp_stop_salary.*,pr_units.unit_name');
         $this->db->from('pr_emp_stop_salary');
         $this->db->join('pr_units','pr_units.unit_id = pr_emp_stop_salary.unit_id');
+        $this->db->group_by('pr_emp_stop_salary.id');
         // $this->db->limit(10);
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1074,6 +1082,7 @@ class Crud_model extends CI_Model{
         $this->db->select('SQL_CALC_FOUND_ROWS pr_leave_trans.*,pr_units.unit_name', false);
         $this->db->from('pr_leave_trans');
         $this->db->join('pr_units','pr_units.unit_id = pr_leave_trans.unit_id');
+        $this->db->group_by('pr_leave_trans.id');
         // $this->db->limit(10);
         // $this->db->limit($limit,$start);
         $query = $this->db->get()->result_array();
@@ -1106,6 +1115,7 @@ class Crud_model extends CI_Model{
       $this->db->join('pr_units','pr_units.unit_id = pr_emp_left_history.unit_id');
       $this->db->join('pr_emp_per_info as per','per.emp_id = pr_emp_left_history.emp_id');
       $this->db->join('pr_emp_com_info as com','com.emp_id = pr_emp_left_history.emp_id');
+      $this->db->group_by('pr_emp_left_history.left_id');
       // $this->db->group_by('per.emp_id');
       // $this->db->limit(10);
       // $this->db->limit($limit,$start);

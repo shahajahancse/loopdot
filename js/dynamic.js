@@ -12,6 +12,22 @@
 var eempid=null;
 var personalinfo = new Array();
 
+function set_emp_photo(img, width, height)
+{
+	if (!document.image) {
+		return;
+	}
+	if (!img || img === "undefined" || img === "null") {
+		document.image.removeAttribute("src");
+		return;
+	}
+	var hostname = window.location.href;
+	hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
+	document.image.src = hostname.replace(/\/+$/, "") + "/uploads/photo/" + img;
+	document.image.height = height || 150;
+	document.image.width = width || 120;
+}
+
 function empty()
 {
 	personalinfo=null;
@@ -2400,11 +2416,7 @@ function com_info_next_Search1()
 		document.cominfo.bgroup.value = otherinfo[26];
 
 			var img = otherinfo[17];
-			hostname = window.location.href;
-		hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
-			document.image.src = hostname + "/uploads/photo/"+img;
-			document.image.height = 150;
-			document.image.width = 120;
+			set_emp_photo(img, 120, 150);
 
 			document.cominfo.bname.value = otherinfo[18];
 			document.cominfo.id_skill.value = otherinfo[19];
@@ -2856,11 +2868,7 @@ function com_info_prev_Search1()
 			document.cominfo.ms.value = otherinfo[15];
 			document.cominfo.bgroup.value = otherinfo[26];
 			var img = otherinfo[17];
-			hostname = window.location.href;
-		hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
-			document.image.src = hostname + "/uploads/photo/"+img;
-			document.image.height = 150;
-			document.image.width = 120;
+			set_emp_photo(img, 120, 150);
 
 			document.cominfo.bname.value = otherinfo[18];
 			document.cominfo.id_skill.value = otherinfo[19];
@@ -3341,6 +3349,20 @@ function com_info_Search1(){
 
 
 
+			if(resp == "Access Denied")
+			{
+				alert("Access Denied");
+				empty_pi();
+				return;
+			}
+
+			if(ajaxRequest.status != 200 || resp.indexOf("-*-") == -1)
+			{
+				alert("Employee data could not be loaded.");
+				empty_pi();
+				return;
+			}
+
 			document.cominfo.pi_save.disabled = true;
 	 		document.cominfo.pi_edit.disabled = false;
 	 		document.cominfo.empstat.disabled = true;
@@ -3370,11 +3392,7 @@ function com_info_Search1(){
 
 
 			var img = otherinfo[19];
-			hostname = window.location.href;
-			hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
-			document.image.src =  hostname + "/uploads/photo/"+img;
-			document.image.height = 150;
-			document.image.width = 120;
+			set_emp_photo(img, 120, 150);
 
 			document.cominfo.mobile_no.value = otherinfo[20];
 			document.cominfo.bname.value = otherinfo[21];

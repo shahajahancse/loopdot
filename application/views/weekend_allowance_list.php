@@ -76,7 +76,7 @@ table.dataTable.no-footer {
               </div>
               <div id="navbar" class="navbar-collapse collapse">
                 <ul class="nav navbar-nav">
-                  <li class="active"><a href="<?php echo base_url('index.php/payroll_con')?>">Home</a></li>
+                  <li class="active"><a target="_top" href="<?php echo base_url('index.php/payroll_con')?>">Home</a></li>
                 </ul>
                 <div class="pull-right">
                   <form class="navbar-form pull-right" role="search">
@@ -114,6 +114,9 @@ table.dataTable.no-footer {
       <div class="row">
           <div class="col-md-12">
               <div class="col-md-6"><h3 style="margin-top: 0px; margin-bottom: 8px;">Weekend Allowance</h3></div>
+              <div class="col-md-6 text-right">
+                  <button type="button" class="btn btn-info" data-toggle="modal" data-target="#addWeekendAllowanceModal">Add Weekend Allowance</button>
+              </div>
          </div>
       </div>
 
@@ -146,12 +149,7 @@ table.dataTable.no-footer {
                                     <td><?php echo $weekend_allowance['allowance_amount'] ?></td>
                                     <td><?php echo $weekend_allowance['desig_name'] ?></td>
                                    </tr>
-                            <?php } }else{?>
-
-                                <tr>
-                                    <td colspan="12">Records not Found</td>
-                                </tr>
-                            <?php }?>
+                            <?php } } ?>
 
                     	</tbody>
                     </table>
@@ -161,16 +159,59 @@ table.dataTable.no-footer {
 
     </div>
 
+      <!-- Add Weekend Allowance Modal -->
+      <div id="addWeekendAllowanceModal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+          <form method="post" action="<?php echo base_url('index.php/setup_con/weekend_allowance_add'); ?>" onsubmit="var btn=this.querySelector('button[type=submit]'); if(btn){btn.disabled=true; btn.innerText='Saving...';}">
+            <div class="modal-content">
+              <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Add Weekend Allowance</h4>
+              </div>
+              <div class="modal-body">
+                <div class="form-group">
+                  <label for="wa_rules_name">Rules Name</label>
+                  <input type="text" class="form-control" id="wa_rules_name" name="rules_name" required>
+                </div>
+                <div class="form-group">
+                  <label for="wa_unit_id">Unit Name</label>
+                  <select class="form-control" id="wa_unit_id" name="unit_id" required>
+                    <option value="">Select Unit</option>
+                    <?php if (!empty($units)): foreach ($units as $u): ?>
+                      <option value="<?php echo (int)$u->unit_id; ?>"><?php echo htmlspecialchars($u->unit_name, ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; endif; ?>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="wa_allowance_amount">Amount</label>
+                  <input type="number" step="0.01" class="form-control" id="wa_allowance_amount" name="allowance_amount" required>
+                </div>
+                <div class="form-group">
+                  <label for="wa_desig_id">Designation (Ctrl + Click to select multiple)</label>
+                  <select class="form-control" id="wa_desig_id" name="desig_id[]" multiple style="height: 150px;" required>
+                    <?php if (!empty($designations)): foreach ($designations as $d): ?>
+                      <option value="<?php echo (int)$d->desig_id; ?>"><?php echo htmlspecialchars($d->desig_name, ENT_QUOTES, 'UTF-8'); ?></option>
+                    <?php endforeach; endif; ?>
+                  </select>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="submit" class="btn btn-success">Save</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <script type="text/javascript">
         $(document).ready(function() {
-            $("#mytable").dataTable();
-            $('#mytable_filter').css({"display": "none"})
-            $('#mytable_length').css({"display": "none"})
-            $("#mytable").dataTable();
-            oTable = $('#mytable').DataTable();
+            var oTable = $('#mytable').DataTable();
+            $('#mytable_filter').css({"display": "none"});
+            $('#mytable_length').css({"display": "none"});
             $('#deptSearch').keyup(function(){
-              oTable.search($(this).val()).draw() ;
-            })
+              oTable.search($(this).val()).draw();
+            });
         });
       </script>
 </body>

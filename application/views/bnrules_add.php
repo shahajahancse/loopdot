@@ -28,7 +28,7 @@
           </div>
           <div id="navbar" class="navbar-collapse collapse">
             <ul class="nav navbar-nav">
-              <li class="active"><a href="<?php echo base_url('index.php/payroll_con')?>">Home</a></li>
+              <li class="active"><a target="_top" href="<?php echo base_url('index.php/payroll_con')?>">Home</a></li>
             </ul>
 
           </div><!--/.nav-collapse -->
@@ -56,17 +56,17 @@
 
   <h3>Create Bonus Rules</h3>
   <hr>
-  <form enctype="multipart/form-data" method="post" name="creatbonusrules" action="<?php echo base_url().'index.php/crud_con/bnruls_add'?>">
+  <form enctype="multipart/form-data" method="post" name="creatbonusrules" action="<?php echo base_url().'index.php/crud_con/bnruls_add'?>" onsubmit="var btn = this.querySelector('button'); if(btn){btn.disabled=true; btn.innerText='Saving...';}">
 	  <div class="row">
 	    <div class="col-md-6">
 	     <div class="form-group">
-           <select name="unit" id= "unit" class="form-control input-lg">
+           <select name="unit" id= "unit" class="form-control input-lg" required>
             <option value="">Select Unit</option>
             <?php
             // print_r($bnruls);exit('mafiz');
               foreach ($bnruls as $row)
               {
-                 echo '<option value="'.$row[unit_id].'">'.$row[unit_name]. '</option>';
+                 echo '<option value="'.$row['unit_id'].'">'.$row['unit_name']. '</option>';
               }
 
              ?>
@@ -81,7 +81,7 @@
             // print_r($epmtype);exit('mafiz');
               foreach ($epmtype as $row)
               {
-                 echo '<option value="'.$row[emp_sts].'">'.$row[emp_sts].'</option>';
+                 echo '<option value="'.$row['emp_sts'].'">'.$row['emp_sts'].'</option>';
               }
 
              ?>

@@ -643,10 +643,58 @@ class Setup_con extends CI_Controller {
 		 $param['links'] = $this->pagination->create_links();
 
 		$param['pr_night_allowance_rules'] = $pr_night_allowance_rules;
+		$param['units'] = $this->db->get('pr_units')->result();
+		$param['designations'] = $this->db->order_by('desig_name', 'ASC')->get('pr_designation')->result();
 
 		// print_r($pr_night_allowance_rules);exit('ali');
 		$this->load->view('night_allowance_list',$param);
 
+	}
+
+	function night_allowance_add()
+	{
+		$rules_name = trim((string)$this->input->post('rules_name'));
+		$unit_id = (int)$this->input->post('unit_id');
+		$night_time = trim((string)$this->input->post('night_time'));
+		$night_time_2nd = trim((string)$this->input->post('night_time_2nd'));
+		$night_allowance = (int)$this->input->post('night_allowance');
+		$night_allowance_2nd = (int)$this->input->post('night_allowance_2nd');
+		$desig_ids = $this->input->post('desig_id');
+
+		if ($rules_name === '' || $unit_id <= 0) {
+			$this->session->set_flashdata('failuer', 'Rules Name and Unit are required.');
+			redirect('setup_con/night_allowance_setup');
+			return;
+		}
+
+		$max_row = $this->db->select_max('rules_id')->get('pr_night_allowance_rules')->row();
+		$rules_id = ($max_row && $max_row->rules_id) ? ((int)$max_row->rules_id + 1) : 1;
+
+		$this->db->insert('pr_night_allowance_rules', array(
+			'rules_id' => $rules_id,
+			'rules_name' => $rules_name,
+			'unit_id' => $unit_id,
+			'night_time' => $night_time !== '' ? $night_time : '00:00:00',
+			'night_time_2nd' => $night_time_2nd !== '' ? $night_time_2nd : '00:00:00',
+			'night_allowance' => $night_allowance,
+			'night_allowance_2nd' => $night_allowance_2nd,
+		));
+
+		if (is_array($desig_ids)) {
+			foreach ($desig_ids as $desig_id) {
+				$desig_id = (int)$desig_id;
+				if ($desig_id > 0) {
+					$this->db->insert('pr_night_allowance_level', array(
+						'rules_id' => $rules_id,
+						'desig_id' => $desig_id,
+						'priority' => 0,
+					));
+				}
+			}
+		}
+
+		$this->session->set_flashdata('success', 'Night Allowance rule added successfully.');
+		redirect('setup_con/night_allowance_setup');
 	}
 	//-------------------------------------------------------------------------------------------------------
 	// CRUD for Holiday Allowance Setup
@@ -670,9 +718,51 @@ class Setup_con extends CI_Controller {
 		 $param['links'] = $this->pagination->create_links();
 
 		$param['pr_holiday_allowance_rules'] = $pr_holiday_allowance_rules;
+		$param['units'] = $this->db->get('pr_units')->result();
+		$param['designations'] = $this->db->order_by('desig_name', 'ASC')->get('pr_designation')->result();
 
 		$this->load->view('holiday_allowance_list',$param);
 
+	}
+
+	function holiday_allowance_add()
+	{
+		$rules_name = trim((string)$this->input->post('rules_name'));
+		$unit_id = (int)$this->input->post('unit_id');
+		$allowance_amount = (float)$this->input->post('allowance_amount');
+		$desig_ids = $this->input->post('desig_id');
+
+		if ($rules_name === '' || $unit_id <= 0) {
+			$this->session->set_flashdata('failuer', 'Rules Name and Unit are required.');
+			redirect('setup_con/holiday_allowance_setup');
+			return;
+		}
+
+		$max_row = $this->db->select_max('rules_id')->get('pr_holiday_allowance_rules')->row();
+		$rules_id = ($max_row && $max_row->rules_id) ? ((int)$max_row->rules_id + 1) : 1;
+
+		$this->db->insert('pr_holiday_allowance_rules', array(
+			'rules_id' => $rules_id,
+			'rules_name' => $rules_name,
+			'unit_id' => $unit_id,
+			'allowance_amount' => $allowance_amount,
+		));
+
+		if (is_array($desig_ids)) {
+			foreach ($desig_ids as $desig_id) {
+				$desig_id = (int)$desig_id;
+				if ($desig_id > 0) {
+					$this->db->insert('pr_holiday_allowance_level', array(
+						'rules_id' => $rules_id,
+						'desig_id' => $desig_id,
+						'priority' => 0,
+					));
+				}
+			}
+		}
+
+		$this->session->set_flashdata('success', 'Holiday Allowance rule added successfully.');
+		redirect('setup_con/holiday_allowance_setup');
 	}
 
 
@@ -702,16 +792,51 @@ class Setup_con extends CI_Controller {
 		 // print_r($pr_weekend_allowance_rules);exit('ali');
 
 		 $param['pr_weekend_allowance_rules'] = $pr_weekend_allowance_rules;
+		 $param['units'] = $this->db->get('pr_units')->result();
+		 $param['designations'] = $this->db->order_by('desig_name', 'ASC')->get('pr_designation')->result();
 		 /* echo "<pre>";
 		 print_r($param);exit('mafiz'); */
 		 $this->load->view('weekend_allowance_list',$param);
+	}
 
+	function weekend_allowance_add()
+	{
+		$rules_name = trim((string)$this->input->post('rules_name'));
+		$unit_id = (int)$this->input->post('unit_id');
+		$allowance_amount = (float)$this->input->post('allowance_amount');
+		$desig_ids = $this->input->post('desig_id');
 
+		if ($rules_name === '' || $unit_id <= 0) {
+			$this->session->set_flashdata('failuer', 'Rules Name and Unit are required.');
+			redirect('setup_con/weekend_allowance_setup');
+			return;
+		}
 
-		// print_r($pr_weekend_allowance_rules);exit('ali');
-		/*$data = array();
-		$data['pr_weekend_allowance_rules'] = $pr_weekend_allowance_rules;
-		$this->load->view('weekend_allowance_list',$data);*/
+		$max_row = $this->db->select_max('rules_id')->get('pr_weekend_allowance_rules')->row();
+		$rules_id = ($max_row && $max_row->rules_id) ? ((int)$max_row->rules_id + 1) : 1;
+
+		$this->db->insert('pr_weekend_allowance_rules', array(
+			'rules_id' => $rules_id,
+			'rules_name' => $rules_name,
+			'unit_id' => $unit_id,
+			'allowance_amount' => $allowance_amount,
+		));
+
+		if (is_array($desig_ids)) {
+			foreach ($desig_ids as $desig_id) {
+				$desig_id = (int)$desig_id;
+				if ($desig_id > 0) {
+					$this->db->insert('pr_weekend_allowance_level', array(
+						'rules_id' => $rules_id,
+						'desig_id' => $desig_id,
+						'priority' => 0,
+					));
+				}
+			}
+		}
+
+		$this->session->set_flashdata('success', 'Weekend Allowance rule added successfully.');
+		redirect('setup_con/weekend_allowance_setup');
 	}
 	//-------------------------------------------------------------------------------------------------------
 	// CRUD for Allowance Setup
@@ -848,15 +973,33 @@ class Setup_con extends CI_Controller {
 	}
 	function skill_process()
 	{
-		$crud = new grocery_CRUD();
+		$data['skill_processes'] = $this->db->order_by('id', 'ASC')->get('pr_skill_process')->result();
+		$this->load->view('skill_process_list', $data);
+	}
 
-		$crud->set_table('pr_skill_process');
-		$crud->set_subject('Skill_Process');
-		$crud->display_as( 'Sl' , 'Skill Process' );
-		$crud->unset_delete();
-		$output = $crud->render();
+	function skill_process_add()
+	{
+		$name = trim((string)$this->input->post('skill_process'));
+		if ($name === '') {
+			$this->session->set_flashdata('error', 'Skill Process name is required.');
+		} else {
+			$this->db->insert('pr_skill_process', array('skill_process' => $name));
+			$this->session->set_flashdata('success', 'Skill Process added successfully.');
+		}
+		redirect('setup_con/skill_process');
+	}
 
-		$this->crud_output($output);
+	function skill_process_edit($id = 0)
+	{
+		$id = (int)$id;
+		$name = trim((string)$this->input->post('skill_process'));
+		if ($id <= 0 || $name === '') {
+			$this->session->set_flashdata('error', 'Invalid Skill Process data.');
+		} else {
+			$this->db->where('id', $id)->update('pr_skill_process', array('skill_process' => $name));
+			$this->session->set_flashdata('success', 'Skill Process updated successfully.');
+		}
+		redirect('setup_con/skill_process');
 	}
 
 	function attn_summary_setup()
