@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - shakil
   workflow_dispatch:
 
 jobs:
