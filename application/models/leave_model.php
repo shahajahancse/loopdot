@@ -541,7 +541,7 @@ class Leave_model extends CI_Model{
 		$this->db->where("pr_emp_com_info.emp_id = pr_leave_trans.emp_id");
         $this->db->where("pr_leave_trans.leave_type = 'ml'");
 		$this->db->where("substr(pr_leave_trans.start_date,1,4)='$grid_year'");
-		// $this->db->group_by("pr_leave_trans.emp_id");		
+		$this->db->group_by("pr_leave_trans.emp_id");		
         //$this->db->limit(1);		
 		$query = $this->db->get();
 		/*echo "<pre>";
