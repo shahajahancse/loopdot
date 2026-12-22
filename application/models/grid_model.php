@@ -2845,9 +2845,64 @@ class Grid_model extends CI_Model{
 		return $query->result_array();
 	}
 
-	function time_check_in($date, $start_time, $end_time, $table)
+	var $grid_proxi_cache = array();
+	var $grid_att_table_cache = array();
+
+	function grid_get_proxi_id($emp_id)
 	{
+		if (isset($this->grid_proxi_cache[$emp_id])) {
+			return $this->grid_proxi_cache[$emp_id];
+		}
+		$this->db->select('proxi_id');
+		$this->db->where('emp_id', $emp_id);
+		$query = $this->db->get('pr_id_proxi');
+		$proxi_id = ($query->num_rows() > 0) ? $query->row()->proxi_id : '';
+		$this->grid_proxi_cache[$emp_id] = $proxi_id;
+		return $proxi_id;
+	}
+
+	function grid_att_table_exists($att_table)
+	{
+		if (!isset($this->grid_att_table_cache[$att_table])) {
+			$this->grid_att_table_cache[$att_table] = $this->db->table_exists($att_table);
+		}
+		return $this->grid_att_table_cache[$att_table];
+	}
+
+	function grid_ensure_att_table_exists($att_table)
+	{
+		if (!$this->grid_att_table_exists($att_table)) {
+			$this->load->dbforge();
+			$fields = array(
+				'att_id'    => array('type' => 'INT', 'constraint' => '11', 'auto_increment' => TRUE),
+				'device_id' => array('type' => 'INT', 'constraint' => '11'),
+				'proxi_id'  => array('type' => 'VARCHAR', 'constraint' => '100'),
+				'date_time' => array('type' => 'datetime')
+			);
+			$this->dbforge->add_field($fields);
+			$this->dbforge->add_key('att_id', TRUE);
+			$this->dbforge->create_table($att_table);
+			$this->grid_att_table_cache[$att_table] = true;
+		}
+	}
+
+	function time_check_in($date, $start_time, $end_time, $table, $emp_id = null)
+	{
+		$proxi_id = null;
+		if ($emp_id !== null) {
+			$proxi_id = $this->grid_get_proxi_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$table = "att_" . date('Y_m', strtotime($date));
+		}
+		if (!$this->grid_att_table_exists($table)) {
+			return "";
+		}
 		$this->db->select("date_time");
+		if ($proxi_id !== null) {
+			$this->db->where("proxi_id", $proxi_id);
+		}
 		$this->db->where("trim(substr(date_time,1,10)) = '$date'");
 		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
 		$this->db->order_by("date_time","ASC");
@@ -2863,9 +2918,23 @@ class Grid_model extends CI_Model{
 		return $time;
 	}
 
-	function time_check_out($date, $start_time, $end_time, $table)
+	function time_check_out($date, $start_time, $end_time, $table, $emp_id = null)
 	{
+		$proxi_id = null;
+		if ($emp_id !== null) {
+			$proxi_id = $this->grid_get_proxi_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$table = "att_" . date('Y_m', strtotime($date));
+		}
+		if (!$this->grid_att_table_exists($table)) {
+			return "";
+		}
 		$this->db->select("date_time");
+		if ($proxi_id !== null) {
+			$this->db->where("proxi_id", $proxi_id);
+		}
 		$this->db->where("trim(substr(date_time,1,10)) = '$date'");
 		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
 		$this->db->order_by("date_time","DESC");
@@ -3206,17 +3275,29 @@ class Grid_model extends CI_Model{
 
 			//echo "$start_date_time===$end_date_time";
 
-			$temp_table = "temp_$emp_id";
-			$this->db->select('*');
-			$this->db->where("date_time BETWEEN '$start_date_time' AND '$end_date_time'");
-			$query_move = $this->db->get($temp_table);
-			//echo $query_move->num_rows;
-			if($query_move->num_rows() < 1)
+			$start_table = "att_" . date('Y_m', strtotime($sStartDate));
+			$end_table   = "att_" . date('Y_m', strtotime($seconddate));
+			$move_tables = ($start_table === $end_table) ? array($start_table) : array($start_table, $end_table);
+			$move_rows   = array();
+			foreach ($move_tables as $m_table) {
+				if (!$this->grid_att_table_exists($m_table)) {
+					continue;
+				}
+				$this->db->select('*');
+				$this->db->where("proxi_id", $row->proxi_id);
+				$this->db->where("date_time BETWEEN '$start_date_time' AND '$end_date_time'");
+				$this->db->order_by("date_time", "ASC");
+				$query_move = $this->db->get($m_table);
+				foreach ($query_move->result() as $row_move) {
+					$move_rows[] = $row_move;
+				}
+			}
+			if(count($move_rows) < 1)
 			{
 				continue;
 			}
 
-			foreach($query_move->result() as $row_move)
+			foreach($move_rows as $row_move)
 			{
 				$data[$emp_id]["date"][] = date("d-M-Y", strtotime($row_move->date_time));
 				$data[$emp_id]["time"][] = date("h:i:s A", strtotime($row_move->date_time));
@@ -4776,10 +4857,10 @@ class Grid_model extends CI_Model{
 
 					if($att_status !="Leave" and $att_status !="Holiday" and $att_status !="Weekend" and $att_status !="A" )
 					{
-						$table = "temp_$emp_id";
+						$table = "att_" . date('Y_m', strtotime($day));
 						$lunch_out_start = "12:55:00";
 						$lunch_out_end = "15:00:00";
-						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 
 						if($lunch_out !='')
 						{
@@ -4794,7 +4875,7 @@ class Grid_model extends CI_Model{
 						}
 
 
-						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 
 						if($lunch_in !='')
 						{
@@ -5337,10 +5418,10 @@ class Grid_model extends CI_Model{
 					
 					if($att_status !="Leave" and $att_status !="Holiday" and $att_status !="Weekend" and $att_status !="A" )
 					{
-						$table = "temp_$emp_id";
+						$table = "att_" . date('Y_m', strtotime($day));
 						$lunch_out_start = "12:55:00";
 						$lunch_out_end = "15:00:00";
-						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 						
 						if($lunch_out !='')
 						{
@@ -5355,7 +5436,7 @@ class Grid_model extends CI_Model{
 						}
 						
 						
-						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 						
 						if($lunch_in !='')
 						{
@@ -5648,10 +5729,10 @@ class Grid_model extends CI_Model{
 
 					if($att_status !="Leave" and $att_status !="Holiday" and $att_status !="Weekend" and $att_status !="A" )
 					{
-						$table = "temp_$emp_id";
+						$table = "att_" . date('Y_m', strtotime($day));
 						$lunch_out_start = "12:55:00";
 						$lunch_out_end = "15:00:00";
-						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_out = $this->time_check_in($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 
 						if($lunch_out !='')
 						{
@@ -5666,7 +5747,7 @@ class Grid_model extends CI_Model{
 						}
 
 
-						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table);
+						$lunch_in = $this->time_check_out($day, $lunch_out_start , $lunch_out_end , $table, $emp_id);
 
 						if($lunch_in !='')
 						{
@@ -5760,20 +5841,18 @@ class Grid_model extends CI_Model{
 
 		foreach($query->result() as $row){
 			$empid = $row->emp_id;
-			$emp_table = "temp_".$empid;
 			$deviceid = 1;
 
 			$proxid = $this->prox($empid);
 
 			$days = $this->GetDays($grid_firstdate, $grid_seconddate);
 			foreach($days as $day){
-				if($this->db->table_exists($emp_table) == TRUE ){
+				$att_table = "att_" . date('Y_m', strtotime($day));
+				$this->grid_ensure_att_table_exists($att_table);
 				$time = date('H:i:s',strtotime($m_s_time));
 				$intime_entry = $day.' '.$time;
-				// $intime_entry =  date("Y-m-d H:i:s",strtotime($intime_entry));
 				$data = array('device_id'	=>$deviceid	, 'proxi_id'  =>$proxid, 'date_time'  => $intime_entry);
-				$this->db->insert($emp_table, $data);
-			}
+				$this->db->insert($att_table, $data);
 		  }
 		}
 		return "Insert Successfully";
@@ -5789,7 +5868,6 @@ class Grid_model extends CI_Model{
 			$id = $row->emp_id;
 
 			$startdate = $grid_firstdate;
-			$temp_table = "temp_$id";
 
 			$proxi = $this->prox($id);
 
@@ -5810,12 +5888,6 @@ class Grid_model extends CI_Model{
 					return "Sorry! Only Unit wise user can delete.";
 				}
 				$file_name = "data/$date.TXT";
-				$temp_table = "temp_$id";
-
-
-				$where ="trim(substr(date_time ,1,10)) = '$perday'";
-				$this->db->where($where);
-				$data=$this->db->delete($temp_table);
 
 				$where ="trim(substr(date_time ,1,10)) = '$perday' and proxi_id='$proxi'";
 				$this->db->where($where);
@@ -5875,7 +5947,6 @@ class Grid_model extends CI_Model{
 			foreach($days as $perday){
 
 				$att_table = "att_".date('Y_m',strtotime($perday));
-				$temp_table = "temp_$id";
 
 				$this->db->select('file_name');
 				$this->db->where('upload_date',$perday);
@@ -5892,10 +5963,6 @@ class Grid_model extends CI_Model{
 				{
 					return "Sorry! Only Unit wise user can delete.";
 				}
-
-				$where ="trim(substr(date_time ,1,10)) = '$perday'";
-				$this->db->where($where);
-				$data=$this->db->delete($temp_table);
 
 				$where ="trim(substr(date_time ,1,10)) = '$perday' and proxi_id='$proxi'";
 				$this->db->where($where);
@@ -11393,7 +11460,8 @@ class Grid_model extends CI_Model{
 
 			$date_time_in = "$manual_date $manual_intime";
 			$date_time_out = "$manual_date $manual_outtime";
-			$table = "temp_$emp_id";
+			$table = "att_" . date('Y_m', strtotime($manual_date));
+			$this->grid_ensure_att_table_exists($table);
 
 			$data['date_time'] 	= $date_time_in;
 			$data['proxi_id'] 	= $proxi;

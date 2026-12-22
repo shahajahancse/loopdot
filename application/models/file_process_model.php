@@ -223,6 +223,8 @@ class File_process_model extends CI_Model{
 			);
 			$this->dbforge->add_field($fields);
 			$this->dbforge->add_key('att_id', TRUE);
+			$this->dbforge->add_key('proxi_id');
+			$this->dbforge->add_key('date_time');
 			$this->dbforge->create_table($att_table);
 		}
 	}
@@ -244,11 +246,13 @@ class File_process_model extends CI_Model{
 		$rawfile_name = $query->row()->file_name;
 		$file_name = "data/$rawfile_name";
 		if (file_exists($file_name)){
-			$checked_tables = array();
 			$this->ensure_att_table_exists($default_att_table);
-			$checked_tables[$default_att_table] = true;
 
 			$lines = file($file_name);
+			$grouped = array();
+			$table_min_dt = array();
+			$table_max_dt = array();
+
 			foreach(array_values($lines) as $line) {
 				$trimmed_line = trim($line);
 				if ($trimmed_line === '') {
@@ -268,24 +272,46 @@ class File_process_model extends CI_Model{
 				}
 				$final_day_time = $parsed_line_dt['datetime'];
 				$att_table = $parsed_line_dt['table'];
+				$key = $prox_no . '|' . $final_day_time;
 
-				if (!isset($checked_tables[$att_table])) {
-					$this->ensure_att_table_exists($att_table);
-					$checked_tables[$att_table] = true;
+				if (!isset($grouped[$att_table][$key])) {
+					$grouped[$att_table][$key] = array(
+						'device_id' => $device_id,
+						'proxi_id'  => $prox_no,
+						'date_time' => $final_day_time
+					);
+					if (!isset($table_min_dt[$att_table]) || $final_day_time < $table_min_dt[$att_table]) {
+						$table_min_dt[$att_table] = $final_day_time;
+					}
+					if (!isset($table_max_dt[$att_table]) || $final_day_time > $table_max_dt[$att_table]) {
+						$table_max_dt[$att_table] = $final_day_time;
+					}
+				}
+			}
+
+			foreach ($grouped as $att_table => $rows_map) {
+				$this->ensure_att_table_exists($att_table);
+
+				$existing = array();
+				$this->db->select('proxi_id, date_time');
+				$this->db->where('date_time >=', $table_min_dt[$att_table]);
+				$this->db->where('date_time <=', $table_max_dt[$att_table]);
+				$q_exist = $this->db->get($att_table);
+				foreach ($q_exist->result() as $erow) {
+					$existing[$erow->proxi_id . '|' . $erow->date_time] = true;
 				}
 
-				$this->db->where("proxi_id", $prox_no);
-				$this->db->where("date_time", $final_day_time);
-				$query1 = $this->db->get($att_table);
-				$num_rows1 = $query1->num_rows();
+				$to_insert = array();
+				foreach ($rows_map as $key => $row_data) {
+					if (!isset($existing[$key])) {
+						$to_insert[] = $row_data;
+					}
+				}
 
-				if($num_rows1 == 0 ){
-					$data = array(
-									'device_id' => $device_id,
-									'proxi_id' 	=> $prox_no,
-									'date_time'	=> $final_day_time
-								);
-					$this->db->insert($att_table , $data);
+				if (!empty($to_insert)) {
+					foreach (array_chunk($to_insert, 500) as $chunk) {
+						$this->db->insert_batch($att_table, $chunk);
+					}
 				}
 			}
 		}else{

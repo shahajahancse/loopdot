@@ -15,6 +15,53 @@ class Attn_process_model extends CI_Model{
 
 	var $emp_proxi_cache = array();
 	var $att_table_exists_cache = array();
+	var $att_punches_cache = array();
+	var $att_punches_loaded_start = '';
+	var $att_punches_loaded_end = '';
+
+	function preload_proxi_ids($grid_emp_id)
+	{
+		if (empty($grid_emp_id) || !is_array($grid_emp_id)) {
+			return;
+		}
+		foreach (array_chunk($grid_emp_id, 500) as $chunk) {
+			$this->db->select('emp_id, proxi_id');
+			$this->db->where_in('emp_id', $chunk);
+			$query = $this->db->get('pr_id_proxi');
+			foreach ($query->result() as $row) {
+				$this->emp_proxi_cache[$row->emp_id] = $row->proxi_id;
+			}
+		}
+	}
+
+	function preload_att_punches_for_date($process_date)
+	{
+		$this->att_punches_cache = array();
+		$next_date = date('Y-m-d', strtotime('+1 day', strtotime($process_date)));
+		$start_dt = $process_date . ' 00:00:00';
+		$end_dt   = $next_date . ' 23:59:59';
+
+		$t1 = $this->make_attendance_table_name_monthly($process_date);
+		$t2 = $this->make_attendance_table_name_monthly($next_date);
+		$tables = ($t1 === $t2) ? array($t1) : array($t1, $t2);
+
+		foreach ($tables as $tbl) {
+			if (!$this->att_table_exists_cached($tbl)) {
+				continue;
+			}
+			$this->db->select('proxi_id, date_time');
+			$this->db->where("date_time >=", $start_dt);
+			$this->db->where("date_time <=", $end_dt);
+			$this->db->order_by('date_time', 'ASC');
+			$query = $this->db->get($tbl);
+			foreach ($query->result() as $row) {
+				$this->att_punches_cache[$row->proxi_id][] = $row->date_time;
+			}
+		}
+
+		$this->att_punches_loaded_start = $start_dt;
+		$this->att_punches_loaded_end   = $end_dt;
+	}
 
 	function get_proxi_id_by_emp_id($emp_id)
 	{
@@ -70,6 +117,10 @@ class Attn_process_model extends CI_Model{
 		$att_table 	= $this->make_attendance_table_name_monthly($process_date);
 		$this->file_process_model->ensure_att_table_exists($att_table);
 		$this->att_table_exists_cache[$att_table] = true;
+
+		//PRELOAD PROXI IDS AND DAY PUNCHES INTO MEMORY (AVOIDS THOUSANDS OF FULL-TABLE SCANS)
+		$this->preload_proxi_ids($grid_emp_id);
+		$this->preload_att_punches_for_date($process_date);
 
 		//GET ALL EMPLOYEE INCLUDING REGULER,NEW,RESIGN,LEFT,PROMOTED
 		$all_employee = $this->get_all_employee($grid_emp_id);
@@ -2157,6 +2208,19 @@ class Attn_process_model extends CI_Model{
 			if ($proxi_id === '') {
 				return "";
 			}
+			$range_start = $date . ' ' . $start_time;
+			$range_end   = $date . ' ' . $end_time;
+			if ($this->att_punches_loaded_start !== '' && $range_start >= $this->att_punches_loaded_start && $range_end <= $this->att_punches_loaded_end) {
+				if (!isset($this->att_punches_cache[$proxi_id])) {
+					return "";
+				}
+				foreach ($this->att_punches_cache[$proxi_id] as $dt) {
+					if ($dt >= $range_start && $dt <= $range_end) {
+						return trim(substr($dt, 11, 19));
+					}
+				}
+				return "";
+			}
 			$table = $this->make_attendance_table_name_monthly($date);
 		}
 		if (!$this->att_table_exists_cached($table)) {
@@ -2166,8 +2230,8 @@ class Attn_process_model extends CI_Model{
 		if ($proxi_id !== null) {
 			$this->db->where("proxi_id", $proxi_id);
 		}
-		$this->db->where("trim(substr(date_time,1,10)) = '$date'");
-		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
+		$this->db->where("date_time >=", $date . ' ' . $start_time);
+		$this->db->where("date_time <=", $date . ' ' . $end_time);
 		$this->db->order_by("date_time","ASC");
 		$this->db->limit("1");
 		$query = $this->db->get($table);
@@ -2250,6 +2314,18 @@ class Attn_process_model extends CI_Model{
 			$proxi_id = $this->get_proxi_id_by_emp_id($emp_id);
 			if ($proxi_id === '') {
 				return "";
+			}
+			if ($this->att_punches_loaded_start !== '' && $start_time >= $this->att_punches_loaded_start && $end_time <= $this->att_punches_loaded_end) {
+				if (!isset($this->att_punches_cache[$proxi_id])) {
+					return "";
+				}
+				$found = "";
+				foreach ($this->att_punches_cache[$proxi_id] as $dt) {
+					if ($dt >= $start_time && $dt <= $end_time) {
+						$found = $dt;
+					}
+				}
+				return $found;
 			}
 			$start_table = $this->make_attendance_table_name_monthly(substr($start_time, 0, 10));
 			$end_table = $this->make_attendance_table_name_monthly(substr($end_time, 0, 10));

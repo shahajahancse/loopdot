@@ -159,7 +159,7 @@ class Attn_process_con extends CI_Controller {
 		// For Shift Auto Change
 		// $this->auto_shift_change($input_date);
 		$this->db->trans_start();
-		ini_set('memory_limit', '-1M');
+		ini_set('memory_limit', '-1');
 		set_time_limit(0);
 		$data = $this->attn_process_model->attn_process($input_date,$unit,$grid_emp_id);
 		$this->db->trans_complete();
@@ -190,7 +190,7 @@ class Attn_process_con extends CI_Controller {
 		$grid_emp_id = explode('xxx', $spl);
 		// print_r($grid_emp_id);exit;
 		$this->db->trans_start();
-		ini_set('memory_limit', '-1M');
+		ini_set('memory_limit', '-1');
 		set_time_limit(0);
 		$Month_length = date('t',strtotime($input_date));
 		$month_year = date('Y-m',strtotime($input_date));
