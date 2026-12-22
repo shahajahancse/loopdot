@@ -13,6 +13,30 @@ class Attn_process_model extends CI_Model{
 		$this->load->model('file_process_model');
 	}
 
+	var $emp_proxi_cache = array();
+	var $att_table_exists_cache = array();
+
+	function get_proxi_id_by_emp_id($emp_id)
+	{
+		if (isset($this->emp_proxi_cache[$emp_id])) {
+			return $this->emp_proxi_cache[$emp_id];
+		}
+		$this->db->select('proxi_id');
+		$this->db->where('emp_id', $emp_id);
+		$query = $this->db->get('pr_id_proxi');
+		$proxi_id = ($query->num_rows() > 0) ? $query->row()->proxi_id : '';
+		$this->emp_proxi_cache[$emp_id] = $proxi_id;
+		return $proxi_id;
+	}
+
+	function att_table_exists_cached($att_table)
+	{
+		if (!isset($this->att_table_exists_cache[$att_table])) {
+			$this->att_table_exists_cache[$att_table] = $this->db->table_exists($att_table);
+		}
+		return $this->att_table_exists_cache[$att_table];
+	}
+
 	function prox_id($empid)
 	{
 		$proxi_id = array();
@@ -83,28 +107,13 @@ class Attn_process_model extends CI_Model{
 				$weekend 	= $this->check_weekend($emp_id, $process_date);
 				$holiday = $this->check_holiday($emp_id, $att_date);
 
-				//-------  Out Punch Process for Previous Date ---- Zuel ALi 20-03-2019 -------
-				// $process_prev_date = date('Y-m-d',strtotime('-1 day',strtotime($process_date)));
-				// $machine_data_prev = $this->insert_monthly_machine_data_to_temp_table($emp_id, $process_prev_date);
-				//------- Previous Date Out Punch Process -----------
-
-				$machine_data = $this->insert_monthly_machine_data_to_temp_table($emp_id, $process_date);
-				//exit;
-				//===================================================
-				$temp_table = "temp_$emp_id";
-				$temp_table = strtolower($temp_table);
-				//===================================================
+				//------- Read directly from att_YYYY_MM (no temp_table) -----------
 
 				//CREATE A ROW INTO pr_attn_monthly TABLE IF NOT EXIST
 				$this->create_row_for_attendance_monthly($emp_id, $process_date);
 
 				$ot_hour = 0;
 				//sleep(1);
-
-				$date_field='.date_time';
-				$prox_id_field='.proxi_id';
-				$select=$temp_table.$date_field;
-				// print_r($select);exit('asdasd');
 
 				$emp_shift = $this->emp_shift_check_process($emp_id, $att_date);
 
@@ -141,8 +150,8 @@ class Attn_process_model extends CI_Model{
                     }
                     $out_start_time = "$process_date $out_start_time";
                     $out_end_time = "$out_date $out_end_time";
-                    $in_time = $this->time_check_in($process_date, $start_time, $end_time, $temp_table);
-                    $out_time = $this->time_check_out2($out_start_time, $out_end_time, $temp_table);
+                    $in_time = $this->time_check_in($process_date, $start_time, $end_time, $att_table, $emp_id);
+                    $out_time = $this->time_check_out2($out_start_time, $out_end_time, $att_table, $emp_id);
 
                     if ($in_time == '' and $out_time == ''){
 					$this->db->select("leave_type");
@@ -396,8 +405,7 @@ class Attn_process_model extends CI_Model{
 	function weekend_holday_eot_calculation($emp_id, $date, $present_status)
 	{
 		
-		$table = "temp_$emp_id";
-		$table = strtolower($table);
+		$table = $this->make_attendance_table_name_monthly($date);
 		
 		$present_count = 0;
 		$absent_count = 0;
@@ -481,12 +489,12 @@ class Attn_process_model extends CI_Model{
 		}	
 		
 		
-		$in_time  = $this->time_check_in($date, $start_time, $end_time, $table);
+		$in_time  = $this->time_check_in($date, $start_time, $end_time, $table, $emp_id);
 		$in_time_date=  $date." ".$in_time;
 		$out_start_time = "$in_date $out_start_time";
 		$out_end_time = "$out_date $out_end_time";
 		
-		$out_time_date = $this->time_check_out2($out_start_time, $out_end_time, $table);
+		$out_time_date = $this->time_check_out2($out_start_time, $out_end_time, $table, $emp_id);
 		$out_time = trim(substr($out_time_date,11,19));
 
 		if($in_time == '' or $out_time == '')
@@ -627,8 +635,7 @@ class Attn_process_model extends CI_Model{
 			// }else{
 			$holiday_allowance_check = 0;
 			$weekly_allowance_check = 0;
-			$table = "temp_$emp_id";
-			$table = strtolower($table);
+			$table = $this->make_attendance_table_name_monthly($date);
 
 			$present_count = 0;
 			$absent_count = 0;
@@ -697,13 +704,13 @@ class Attn_process_model extends CI_Model{
 				$out_date = $date;
 			}
 
-			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table);
+			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table, $emp_id);
 			$in_time_date=  $date." ".$in_time;
 			$out_start_time = "$in_date $out_start_time";
 			$out_end_time = "$out_date $out_end_time";
 
 			// $out_time_date = $this->time_check_out2($start_time, $out_end_time, $table);
-			$out_time_date = $this->time_check_out2($out_start_time, $out_end_time, $table);
+			$out_time_date = $this->time_check_out2($out_start_time, $out_end_time, $table, $emp_id);
 			$workoff_eot_out_date = trim(substr($out_time_date,0,10));
 			$out_time = trim(substr($out_time_date,11,19));
 
@@ -961,8 +968,7 @@ class Attn_process_model extends CI_Model{
 	}
 	function ot_hour_calcultation($emp_id, $date)
 	{
-		$table = "temp_$emp_id";
-		$table = strtolower($table);
+		$table = $this->make_attendance_table_name_monthly($date);
 
 		$present_count = 0;
 		$absent_count = 0;
@@ -1041,12 +1047,12 @@ class Attn_process_model extends CI_Model{
 		$present_check = $this->present_check($date, $emp_id);
 		if($present_check == true)
 		{
-			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table);
+			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table, $emp_id);
 
 			$out_start_time = "$date $out_start_time";
 			$out_end_time = "$out_date $out_end_time";
 
-			$out_time = $this->time_check_out2($out_start_time, $out_end_time, $table);
+			$out_time = $this->time_check_out2($out_start_time, $out_end_time, $table, $emp_id);
 		}
 		else
 		{
@@ -1199,8 +1205,7 @@ class Attn_process_model extends CI_Model{
 
 	function ot_hour_calcultation_for_replace_duty($emp_id, $date)
 	{
-		$table = "temp_$emp_id";
-		$table = strtolower($table);
+		$table = $this->make_attendance_table_name_monthly($date);
 
 		$present_count = 0;
 		$absent_count = 0;
@@ -1277,12 +1282,12 @@ class Attn_process_model extends CI_Model{
 		$present_check = $this->present_check_for_w_h($date, $emp_id);
 		if($present_check == true)
 		{
-			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table);
+			$in_time  = $this->time_check_in($date, $start_time, $end_time, $table, $emp_id);
 
 			$out_start_time = "$in_date $out_start_time";
 			$out_end_time = "$out_date $out_end_time";
 
-			$out_time = $this->time_check_out2($out_start_time, $out_end_time, $table);
+			$out_time = $this->time_check_out2($out_start_time, $out_end_time, $table, $emp_id);
 			//if($emp_id =='FI0428')
 			//{
 				//echo "IN:$in_time# OS:$out_start_time# OE:$out_end_time# OUT:$out_time";
@@ -2150,9 +2155,23 @@ class Attn_process_model extends CI_Model{
 		}
 	}
 
-	function time_check_in($date, $start_time, $end_time, $table)
+	function time_check_in($date, $start_time, $end_time, $table, $emp_id = null)
 	{
+		$proxi_id = null;
+		if ($emp_id !== null) {
+			$proxi_id = $this->get_proxi_id_by_emp_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$table = $this->make_attendance_table_name_monthly($date);
+		}
+		if (!$this->att_table_exists_cached($table)) {
+			return "";
+		}
 		$this->db->select("date_time");
+		if ($proxi_id !== null) {
+			$this->db->where("proxi_id", $proxi_id);
+		}
 		$this->db->where("trim(substr(date_time,1,10)) = '$date'");
 		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
 		$this->db->order_by("date_time","ASC");
@@ -2167,9 +2186,23 @@ class Attn_process_model extends CI_Model{
 		return $time;
 	}
 
-	function time_check_out($date, $start_time, $end_time, $table)
+	function time_check_out($date, $start_time, $end_time, $table, $emp_id = null)
 	{
+		$proxi_id = null;
+		if ($emp_id !== null) {
+			$proxi_id = $this->get_proxi_id_by_emp_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$table = $this->make_attendance_table_name_monthly($date);
+		}
+		if (!$this->att_table_exists_cached($table)) {
+			return "";
+		}
 		$this->db->select("date_time");
+		if ($proxi_id !== null) {
+			$this->db->where("proxi_id", $proxi_id);
+		}
 		$this->db->where("trim(substr(date_time,1,10)) = '$date'");
 		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
 		$this->db->order_by("date_time","DESC");
@@ -2184,46 +2217,70 @@ class Attn_process_model extends CI_Model{
 		return $time;
 	}
 
-	function time_check_out2_new($start_time, $end_time, $table)
+	function time_check_out2_new($start_time, $end_time, $table, $emp_id = null)
 	{
-		//echo $start_time.'='.$end_time;
-		//echo $start_time;
+		$proxi_id = null;
+		if ($emp_id !== null) {
+			$proxi_id = $this->get_proxi_id_by_emp_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$table = $this->make_attendance_table_name_monthly(substr($start_time, 0, 10));
+		}
+		if (!$this->att_table_exists_cached($table)) {
+			return "";
+		}
 		$start_time = trim(substr($start_time,11,18));
 		$end_time = trim(substr($end_time,11,18));
 		$this->db->select("date_time");
-		//$this->db->where("trim(substr(date_time,1,10)) = '$date'");
-		//$this->db->where("trim(substr(date_time,1,10)) = '$date'");
+		if ($proxi_id !== null) {
+			$this->db->where("proxi_id", $proxi_id);
+		}
 		$this->db->where("trim(substr(date_time,11,19)) BETWEEN '$start_time' and '$end_time'");
-
-		//$this->db->where("date_time BETWEEN '$start_time' and '$end_time'");//change 29-10-2018
 		$this->db->order_by("date_time","DESC");
 		$this->db->limit("1");
 		$query = $this->db->get($table);
-		// echo $this->db->last_query();
 		$time ="";
 		foreach ($query->result() as $row)
 		{
 			$time = $row->date_time;
 		}
-		//$time = trim(substr($time,11,19));
 		return $time;
 	}
 
-	function time_check_out2($start_time, $end_time, $table)
+	function time_check_out2($start_time, $end_time, $table, $emp_id = null)
 	{
-		$this->db->select("date_time");
-		//$this->db->where("trim(substr(date_time,1,10)) = '$date'");
-		$this->db->where("date_time BETWEEN '$start_time' and '$end_time'");
-		$this->db->order_by("date_time","DESC");
-		$this->db->limit("1");
-		$query = $this->db->get($table);
-		// echo $this->db->last_query();
-		$time ="";
-		foreach ($query->result() as $row)
-		{
-			$time = $row->date_time;
+		$proxi_id = null;
+		$tables_to_check = array($table);
+		if ($emp_id !== null) {
+			$proxi_id = $this->get_proxi_id_by_emp_id($emp_id);
+			if ($proxi_id === '') {
+				return "";
+			}
+			$start_table = $this->make_attendance_table_name_monthly(substr($start_time, 0, 10));
+			$end_table = $this->make_attendance_table_name_monthly(substr($end_time, 0, 10));
+			$tables_to_check = ($start_table === $end_table) ? array($start_table) : array($start_table, $end_table);
 		}
-		//$time = trim(substr($time,11,19));
+		$time = "";
+		foreach ($tables_to_check as $chk_table) {
+			if (!$this->att_table_exists_cached($chk_table)) {
+				continue;
+			}
+			$this->db->select("date_time");
+			if ($proxi_id !== null) {
+				$this->db->where("proxi_id", $proxi_id);
+			}
+			$this->db->where("date_time BETWEEN '$start_time' and '$end_time'");
+			$this->db->order_by("date_time","DESC");
+			$this->db->limit("1");
+			$query = $this->db->get($chk_table);
+			foreach ($query->result() as $row)
+			{
+				if ($time === "" || $row->date_time > $time) {
+					$time = $row->date_time;
+				}
+			}
+		}
 		return $time;
 	}
 

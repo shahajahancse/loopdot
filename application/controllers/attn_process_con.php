@@ -291,10 +291,7 @@ class Attn_process_con extends CI_Controller {
 
 	function date_duplication_check_for_unit($upload_date)
 	{
-	   	$year 	= substr($upload_date,6,4);
-		$month 	= substr($upload_date,3,2);
-		$day 	= substr($upload_date,0,2);
-		$upload_date = "$year-$month-$day";
+		$upload_date = date('Y-m-d', strtotime(str_replace('/', '-', trim($upload_date))));
 		$unit = $_POST['unit_id'];
 
 		$num_row = $this->db->where('upload_date',$upload_date)->where('unit_id',$unit)->get('pr_attn_file_upload')->num_rows();

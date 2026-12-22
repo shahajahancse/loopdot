@@ -189,11 +189,52 @@ class File_process_model extends CI_Model{
 
 	}
 
+	function normalize_att_datetime($raw_date_time)
+	{
+		$raw_date_time = trim($raw_date_time);
+		if ($raw_date_time === '') {
+			return false;
+		}
+		if (preg_match('/^(\d{2})[-\/](\d{2})[-\/](\d{4})(?:\s+(\d{2}:\d{2}(?::\d{2})?))?$/', $raw_date_time, $m)) {
+			$time_part = isset($m[4]) && $m[4] !== '' ? (strlen($m[4]) === 5 ? $m[4] . ':00' : $m[4]) : '00:00:00';
+			$normalized = $m[3] . '-' . $m[2] . '-' . $m[1] . ' ' . $time_part;
+			$ts = strtotime($normalized);
+			return $ts ? array('datetime' => date('Y-m-d H:i:s', $ts), 'table' => 'att_' . date('Y_m', $ts)) : false;
+		}
+		if (preg_match('/^(\d{4})[-\/](\d{2})[-\/](\d{2})(?:\s+(\d{2}:\d{2}(?::\d{2})?))?$/', $raw_date_time, $m)) {
+			$time_part = isset($m[4]) && $m[4] !== '' ? (strlen($m[4]) === 5 ? $m[4] . ':00' : $m[4]) : '00:00:00';
+			$normalized = $m[1] . '-' . $m[2] . '-' . $m[3] . ' ' . $time_part;
+			$ts = strtotime($normalized);
+			return $ts ? array('datetime' => date('Y-m-d H:i:s', $ts), 'table' => 'att_' . date('Y_m', $ts)) : false;
+		}
+		$ts = strtotime(str_replace('/', '-', $raw_date_time));
+		return $ts ? array('datetime' => date('Y-m-d H:i:s', $ts), 'table' => 'att_' . date('Y_m', $ts)) : false;
+	}
+
+	function ensure_att_table_exists($att_table)
+	{
+		if (!$this->db->table_exists($att_table)) {
+			$this->load->dbforge();
+			$fields = array(
+				'att_id'    => array('type' => 'INT', 'constraint' => '11', 'auto_increment' => TRUE),
+				'device_id' => array('type' => 'INT', 'constraint' => '11'),
+				'proxi_id'  => array('type' => 'VARCHAR', 'constraint' => '100'),
+				'date_time' => array('type' => 'datetime')
+			);
+			$this->dbforge->add_field($fields);
+			$this->dbforge->add_key('att_id', TRUE);
+			$this->dbforge->create_table($att_table);
+		}
+	}
+
 	function file_process_for_attendance($att_date,$unit,$proxi){
 		date_default_timezone_set('Asia/Dhaka');
-		$att_table = "att_".date('Y_m',strtotime($att_date));
+		$parsed_att_date = $this->normalize_att_datetime($att_date);
+		$normalized_upload_date = $parsed_att_date ? substr($parsed_att_date['datetime'], 0, 10) : date('Y-m-d', strtotime(str_replace('/', '-', $att_date)));
+		$default_att_table = $parsed_att_date ? $parsed_att_date['table'] : "att_".date('Y_m', strtotime($normalized_upload_date));
+
 		$this->db->select('file_name');
-		$this->db->where('upload_date',$att_date);
+		$this->db->where('upload_date', $normalized_upload_date);
 		$query = $this->db->get('pr_attn_file_upload');
 		if($query->num_rows() == 0){
 			echo "Please upload attendance file.";
@@ -203,24 +244,36 @@ class File_process_model extends CI_Model{
 		$rawfile_name = $query->row()->file_name;
 		$file_name = "data/$rawfile_name";
 		if (file_exists($file_name)){
-			if (!$this->db->table_exists($att_table)){
-				$this->load->dbforge();
-				$fields = array(
-							'att_id' 	=> array( 'type' => 'INT','constraint' => '11',  'auto_increment' => TRUE),
-							'device_id' => array( 'type' => 'INT','constraint' => '11'),
-							'proxi_id'  => array( 'type' => 'VARCHAR','constraint' => '100'),
-							'date_time' => array( 'type' => 'datetime')
-						);
-				$this->dbforge->add_field($fields);
-				$this->dbforge->add_key('att_id', TRUE);
-				$this->dbforge->create_table($att_table);
-			}
-
+			$checked_tables = array();
+			$this->ensure_att_table_exists($default_att_table);
+			$checked_tables[$default_att_table] = true;
 
 			$lines = file($file_name);
-			$out = array();
-			foreach(array_values($lines)  as $line) {
-				list($prox_no,$final_day_time,$device_id,$floor,$device,$i,$j,$k) = explode('	', trim($line));
+			foreach(array_values($lines) as $line) {
+				$trimmed_line = trim($line);
+				if ($trimmed_line === '') {
+					continue;
+				}
+				$parts = explode('	', $trimmed_line);
+				if (count($parts) < 3) {
+					continue;
+				}
+				$prox_no = trim($parts[0]);
+				$raw_day_time = trim($parts[1]);
+				$device_id = trim($parts[2]);
+
+				$parsed_line_dt = $this->normalize_att_datetime($raw_day_time);
+				if (!$parsed_line_dt) {
+					continue;
+				}
+				$final_day_time = $parsed_line_dt['datetime'];
+				$att_table = $parsed_line_dt['table'];
+
+				if (!isset($checked_tables[$att_table])) {
+					$this->ensure_att_table_exists($att_table);
+					$checked_tables[$att_table] = true;
+				}
+
 				$this->db->where("proxi_id", $prox_no);
 				$this->db->where("date_time", $final_day_time);
 				$query1 = $this->db->get($att_table);
@@ -233,7 +286,6 @@ class File_process_model extends CI_Model{
 									'date_time'	=> $final_day_time
 								);
 					$this->db->insert($att_table , $data);
-					// echo $this->db->last_query(); die;
 				}
 			}
 		}else{
@@ -256,7 +308,6 @@ class File_process_model extends CI_Model{
 			$id = $row->emp_id;
 
 			$startdate = $grid_firstdate;
-			$temp_table = "temp_$id";
 
 			$proxi = $this->prox($id);
 
@@ -293,15 +344,6 @@ class File_process_model extends CI_Model{
 				$file_name_db = $row->file_name;
 				$file_name = "data/$file_name_db";
 
-				//$file_name = "data/$date.TXT";
-				$temp_table = "temp_$id";
-
-
-				$where ="trim(substr(date_time ,1,10)) = '$perday'";
-				$this->db->where($where);
-				$data=$this->db->delete($temp_table);
-				//echo $this->db->last_query();
-				//return "Test";
 				$where ="trim(substr(date_time ,1,10)) = '$perday' and proxi_id='$proxi'";
 				$this->db->where($where);
 				$data=$this->db->delete($att_table);
