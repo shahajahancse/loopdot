@@ -213,20 +213,18 @@ class File_process_model extends CI_Model{
 
 	function ensure_att_table_exists($att_table)
 	{
-		if (!$this->db->table_exists($att_table)) {
-			$this->load->dbforge();
-			$fields = array(
-				'att_id'    => array('type' => 'INT', 'constraint' => '11', 'auto_increment' => TRUE),
-				'device_id' => array('type' => 'INT', 'constraint' => '11'),
-				'proxi_id'  => array('type' => 'VARCHAR', 'constraint' => '100'),
-				'date_time' => array('type' => 'datetime')
-			);
-			$this->dbforge->add_field($fields);
-			$this->dbforge->add_key('att_id', TRUE);
-			$this->dbforge->add_key('proxi_id');
-			$this->dbforge->add_key('date_time');
-			$this->dbforge->create_table($att_table);
-		}
+		$this->load->dbforge();
+		$fields = array(
+			'att_id'    => array('type' => 'INT', 'constraint' => '11', 'auto_increment' => TRUE),
+			'device_id' => array('type' => 'INT', 'constraint' => '11'),
+			'proxi_id'  => array('type' => 'VARCHAR', 'constraint' => '100'),
+			'date_time' => array('type' => 'datetime')
+		);
+		$this->dbforge->add_field($fields);
+		$this->dbforge->add_key('att_id', TRUE);
+		$this->dbforge->add_key('proxi_id');
+		$this->dbforge->add_key('date_time');
+		$this->dbforge->create_table($att_table, TRUE);
 	}
 
 	function file_process_for_attendance($att_date,$unit,$proxi){

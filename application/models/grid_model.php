@@ -2881,7 +2881,9 @@ class Grid_model extends CI_Model{
 			);
 			$this->dbforge->add_field($fields);
 			$this->dbforge->add_key('att_id', TRUE);
-			$this->dbforge->create_table($att_table);
+			$this->dbforge->add_key('proxi_id');
+			$this->dbforge->add_key('date_time');
+			$this->dbforge->create_table($att_table, TRUE);
 			$this->grid_att_table_cache[$att_table] = true;
 		}
 	}
