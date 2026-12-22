@@ -7789,25 +7789,58 @@ function attendance_process(){
    if(okyes==false) return;
 
    $("#loader").show();
-    // hostname = window.location.href;
-hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
-   	hostname = window.location.href;
-	hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
-   url =  hostname+"index.php/attn_process_con/attn_process/";
+   hostname = window.location.href;
+   hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
+   url = hostname + "index.php/attn_process_con/attn_process/";
 
-   var queryString="p_start_date="+p_start_date+"&unit_id="+unit_id+"&spl="+spl;
-
-   ajaxRequest.open("POST", url, true);
-   ajaxRequest.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-   ajaxRequest.send(queryString);
-   ajaxRequest.onreadystatechange = function(){
-      if(ajaxRequest.readyState == 4){
-         $("#loader").hide();
-         var resp = ajaxRequest.responseText;
-         //alert(resp);
-         setTimeout(function () { alert(resp); }, 100);
-      }
+   var chunkSize = 100;
+   var chunks = [];
+   for (var ci = 0; ci < id_array.length; ci += chunkSize) {
+      chunks.push(id_array.slice(ci, ci + chunkSize));
    }
+
+   var currentChunk = 0;
+   var lastResp = "";
+
+   function processNextChunk() {
+      if (currentChunk >= chunks.length) {
+         $("#loader").hide();
+         setTimeout(function () { alert(lastResp || "Process completed sucessfully"); }, 100);
+         return;
+      }
+
+      var chunkSpl = chunks[currentChunk].join('xxx');
+      var skipFile = (currentChunk === 0) ? 0 : 1;
+      var queryString = "p_start_date=" + encodeURIComponent(p_start_date) +
+                        "&unit_id=" + encodeURIComponent(unit_id) +
+                        "&spl=" + encodeURIComponent(chunkSpl) +
+                        "&skip_file_process=" + skipFile;
+
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+      xhr.onreadystatechange = function () {
+         if (xhr.readyState == 4) {
+            if (xhr.status !== 200) {
+               $("#loader").hide();
+               setTimeout(function () { alert("Process failed (HTTP " + xhr.status + ") at batch " + (currentChunk + 1) + "/" + chunks.length); }, 100);
+               return;
+            }
+            var resp = (xhr.responseText || "").trim();
+            lastResp = resp;
+            if (resp.toLowerCase().indexOf("sucessfully") === -1 && resp.toLowerCase().indexOf("successfully") === -1) {
+               $("#loader").hide();
+               setTimeout(function () { alert(resp); }, 100);
+               return;
+            }
+            currentChunk++;
+            processNextChunk();
+         }
+      };
+      xhr.send(queryString);
+   }
+
+   processNextChunk();
 }
 
 function attn_process_month()

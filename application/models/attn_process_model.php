@@ -97,7 +97,7 @@ class Attn_process_model extends CI_Model{
 			return $proxi_id;
 	}
 
-	function attn_process($process_date,$unit,$grid_emp_id){
+	function attn_process($process_date,$unit,$grid_emp_id,$skip_file_process = false){
 		$result 	= array();
 		//MAKE YEAR,MONTH,DAY FROM INPUT DATE
 		$first_y	= date('Y', strtotime($process_date));
@@ -108,9 +108,10 @@ class Attn_process_model extends CI_Model{
 		$last_date 	= date("t", mktime(0, 0, 0, $first_m, 1, $first_y));
 
 		//DECLARE FILE PROCESS FUNCTION FOR ATTENDANCE PROCESS
-		$proxi = $this->prox_id($grid_emp_id);
-		//print_r($proxi);exit;
-		$this->file_process_model->file_process_for_attendance($process_date,$unit,$proxi);  //on 2022
+		if (!$skip_file_process) {
+			$proxi = $this->prox_id($grid_emp_id);
+			$this->file_process_model->file_process_for_attendance($process_date,$unit,$proxi);  //on 2022
+		}
 		$att_date = $process_date;
 		//exit;
 		//MAKE ATTENDANCE TABLE NAME MONTHLY AND CREATE IF NOT EXISTS

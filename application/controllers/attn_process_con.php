@@ -148,6 +148,7 @@ class Attn_process_con extends CI_Controller {
 		$unit = $this->input->post('unit_id');
 		$date = $this->input->post('p_start_date');
 		$spl = $this->input->post('spl');
+		$skip_file_process = ($this->input->post('skip_file_process') == '1');
 		$input_date = date("Y-m-d", strtotime($date));
 		// $grid_emp_id = explode('xxx', $spl);
 
@@ -161,7 +162,7 @@ class Attn_process_con extends CI_Controller {
 		$this->db->trans_start();
 		ini_set('memory_limit', '-1');
 		set_time_limit(0);
-		$data = $this->attn_process_model->attn_process($input_date,$unit,$grid_emp_id);
+		$data = $this->attn_process_model->attn_process($input_date,$unit,$grid_emp_id,$skip_file_process);
 		$this->db->trans_complete();
 		if ($this->db->trans_status() === FALSE){
 			exit('fiz');
