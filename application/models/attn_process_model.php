@@ -66,16 +66,10 @@ class Attn_process_model extends CI_Model{
 		$this->file_process_model->file_process_for_attendance($process_date,$unit,$proxi);  //on 2022
 		$att_date = $process_date;
 		//exit;
-		//MONTHLY ATTENDANCE TABLE EXISTANCE CHECK
-		$monthly_attendance_table_existance_check = $this->monthly_attendance_table_existance_check($process_date);
-
-		//IF THE CONDITION IS FALSE THE WHOLE PROCESS WILL STOP AND SHOW THIS MESSAGE
-		if ($monthly_attendance_table_existance_check == false ){
-		 	return "Selected month does not exist and change your process month";
-		}
-
-		//MAKE ATTEANDANCE TABLE NAME MONTHLY
+		//MAKE ATTENDANCE TABLE NAME MONTHLY AND CREATE IF NOT EXISTS
 		$att_table 	= $this->make_attendance_table_name_monthly($process_date);
+		$this->file_process_model->ensure_att_table_exists($att_table);
+		$this->att_table_exists_cache[$att_table] = true;
 
 		//GET ALL EMPLOYEE INCLUDING REGULER,NEW,RESIGN,LEFT,PROMOTED
 		$all_employee = $this->get_all_employee($grid_emp_id);
@@ -2565,12 +2559,10 @@ class Attn_process_model extends CI_Model{
 
 		if (!$this->db->table_exists($att_table) )
 		{
-		 	return false;
+			$this->file_process_model->ensure_att_table_exists($att_table);
+			$this->att_table_exists_cache[$att_table] = true;
 		}
-		else
-		{
-			return true;
-		}
+		return true;
 	}
 
 	function make_attendance_table_name_monthly($process_date)
