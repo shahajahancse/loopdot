@@ -7793,7 +7793,7 @@ function attendance_process(){
    hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
    url = hostname + "index.php/attn_process_con/attn_process/";
 
-   var chunkSize = 100;
+   var chunkSize = 50;
    var chunks = [];
    for (var ci = 0; ci < id_array.length; ci += chunkSize) {
       chunks.push(id_array.slice(ci, ci + chunkSize));
@@ -7801,13 +7801,31 @@ function attendance_process(){
 
    var currentChunk = 0;
    var lastResp = "";
+   var totalEmp = id_array.length;
+
+   function updateLoaderStatus(doneCount) {
+      var statusEl = document.getElementById('attn_progress_text');
+      if (!statusEl) {
+         statusEl = document.createElement('div');
+         statusEl.id = 'attn_progress_text';
+         statusEl.style.fontWeight = 'bold';
+         statusEl.style.marginTop = '6px';
+         var loaderEl = document.getElementById('loader');
+         if (loaderEl) loaderEl.appendChild(statusEl);
+      }
+      statusEl.innerHTML = 'Processing ' + doneCount + ' / ' + totalEmp + ' employees (Batch ' + (currentChunk + 1) + '/' + chunks.length + ')...';
+   }
 
    function processNextChunk() {
       if (currentChunk >= chunks.length) {
          $("#loader").hide();
+         var statusEl = document.getElementById('attn_progress_text');
+         if (statusEl) statusEl.innerHTML = '';
          setTimeout(function () { alert(lastResp || "Process completed sucessfully"); }, 100);
          return;
       }
+
+      updateLoaderStatus(Math.min(currentChunk * chunkSize + chunks[currentChunk].length, totalEmp));
 
       var chunkSpl = chunks[currentChunk].join('xxx');
       var skipFile = (currentChunk === 0) ? 0 : 1;

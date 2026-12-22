@@ -279,6 +279,7 @@ class Attn_process_con extends CI_Controller {
 		}
 
 		$crud->set_field_upload('file_name','data/');
+		$crud->callback_before_upload(array($this, 'validate_attn_file_upload'));
 		$crud->unset_edit();
 		if(in_array(10,$acl)){
 		$crud->columns('unit_id','upload_date','status','last_process_time','username');
@@ -338,11 +339,24 @@ class Attn_process_con extends CI_Controller {
 		}
 
 		$crud->set_field_upload('file_name','data/');
+		$crud->callback_before_upload(array($this, 'validate_attn_file_upload'));
 
 		$crud->fields('file_name','upload_date');
 		$crud->order_by('upload_date','DESC');
 		//$crud->unset_delete();
 		$output = $crud->render();
 		$this->crud_output($output);
+	}
+
+	function validate_attn_file_upload($files_to_upload, $field_info)
+	{
+		$allowed_ext = array('txt', 'csv');
+		foreach ($files_to_upload as $file) {
+			$ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+			if (!in_array($ext, $allowed_ext)) {
+				return 'Only .txt and .csv attendance files are allowed.';
+			}
+		}
+		return true;
 	}
 }

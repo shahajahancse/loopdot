@@ -232,7 +232,7 @@ $config['cache_path'] = '';
 | MUST set an encryption key.  See the user guide for info.
 |
 */
-$config['encryption_key'] = '1234567890987654321';
+$config['encryption_key'] = '37596f18d9b1ffe01a93ac5511827203a33c27c9b705c530ada390f8aa9f72c1';
 
 /*
 |--------------------------------------------------------------------------
@@ -276,7 +276,8 @@ $config['sess_time_to_update']	= 300;
 $config['cookie_prefix']	= "";
 $config['cookie_domain']	= "";
 $config['cookie_path']		= "/";
-$config['cookie_secure']	= FALSE;
+$is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+$config['cookie_secure']	= $is_https;
 
 /*
 |--------------------------------------------------------------------------

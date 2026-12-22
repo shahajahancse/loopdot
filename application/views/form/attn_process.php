@@ -15,7 +15,7 @@
     <link rel="stylesheet" type="text/css" media="screen" href="<?php echo base_url(); ?>themes/ui.jqgrid.css" />
     <link rel="stylesheet" type="text/css" media="screen" href="<?php echo base_url(); ?>css/calendar.css" />
 
-	<script type="text/javascript" src="<?php echo base_url();?>js/dynamic.js"></script>
+	<script type="text/javascript" src="<?php echo base_url();?>js/dynamic.js?v=<?php echo filemtime(FCPATH.'js/dynamic.js'); ?>"></script>
 	<script src="<?php echo base_url(); ?>js/jquery.min.js" type="text/javascript"></script>
     <script src="<?php echo base_url(); ?>js/jquery-ui-1.8.23.custom.min.js" type="text/javascript"></script>
 	<script src="<?php echo base_url(); ?>js/i18n/grid.locale-en.js" type="text/javascript"></script>
