@@ -18,6 +18,93 @@ class Attn_process_model extends CI_Model{
 	var $att_punches_cache = array();
 	var $att_punches_loaded_start = '';
 	var $att_punches_loaded_end = '';
+	var $batch_cache_date = '';
+	var $batch_cache_month = '';
+	var $joined_emp_cache = array();
+	var $resigned_emp_cache = array();
+	var $left_emp_cache = array();
+	var $weekend_emp_cache = array();
+	var $holiday_emp_cache = array();
+	var $attn_monthly_exists_cache = array();
+	var $shift_schedule_by_type = array();
+	var $shift_schedule_by_id = array();
+	var $shift_log_duty_cache = array();
+	var $emp_shift_default_cache = array();
+	var $leave_emp_cache = array();
+	var $emp_ot_entitle_cache = array();
+	var $emp_day_status_cache = array();
+	var $setup_attr_cache = array();
+
+	function preload_batch_caches($process_date, $grid_emp_id)
+	{
+		$this->batch_cache_date = $process_date;
+		$year_month = date('Y-m', strtotime($process_date)) . '-01';
+		$this->batch_cache_month = $year_month;
+
+		$this->joined_emp_cache = array();
+		$this->resigned_emp_cache = array();
+		$this->left_emp_cache = array();
+		$this->weekend_emp_cache = array();
+		$this->holiday_emp_cache = array();
+		$this->attn_monthly_exists_cache = array();
+		$this->shift_log_duty_cache = array();
+		$this->emp_shift_default_cache = array();
+		$this->leave_emp_cache = array();
+		$this->emp_ot_entitle_cache = array();
+		$this->emp_day_status_cache = array();
+
+		if (empty($this->shift_schedule_by_type)) {
+			$q_sched = $this->db->get('pr_emp_shift_schedule');
+			foreach ($q_sched->result_array() as $srow) {
+				$this->shift_schedule_by_type[$srow['sh_type']][] = $srow;
+				$this->shift_schedule_by_id[$srow['shift_id']] = $srow['sh_type'];
+			}
+		}
+
+		if (empty($grid_emp_id) || !is_array($grid_emp_id)) {
+			return;
+		}
+
+		foreach (array_chunk($grid_emp_id, 500) as $chunk) {
+			$q1 = $this->db->select('pr_emp_com_info.emp_id, pr_emp_com_info.emp_join_date, pr_emp_com_info.ot_entitle, pr_emp_shift.shift_id, pr_emp_shift.shift_duty')
+				->from('pr_emp_com_info')
+				->join('pr_emp_shift', 'pr_emp_shift.shift_id = pr_emp_com_info.emp_shift', 'LEFT')
+				->where_in('pr_emp_com_info.emp_id', $chunk)
+				->group_by('pr_emp_com_info.emp_id')
+				->get();
+			foreach ($q1->result() as $r) {
+				if ($r->emp_join_date <= $process_date) {
+					$this->joined_emp_cache[$r->emp_id] = true;
+				}
+				$this->emp_ot_entitle_cache[$r->emp_id] = $r->ot_entitle;
+				$this->emp_shift_default_cache[$r->emp_id] = array(
+					'shift_id' => $r->shift_id,
+					'shift_duty' => $r->shift_duty
+				);
+			}
+
+			$q2 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('resign_date <', $process_date)->get('pr_emp_resign_history');
+			foreach ($q2->result() as $r) { $this->resigned_emp_cache[$r->emp_id] = true; }
+
+			$q3 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('left_date <', $process_date)->get('pr_emp_left_history');
+			foreach ($q3->result() as $r) { $this->left_emp_cache[$r->emp_id] = true; }
+
+			$q4 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('work_off_date', $process_date)->get('pr_work_off');
+			foreach ($q4->result() as $r) { $this->weekend_emp_cache[$r->emp_id] = true; }
+
+			$q5 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('holiday_date', $process_date)->get('pr_holiday');
+			foreach ($q5->result() as $r) { $this->holiday_emp_cache[$r->emp_id] = true; }
+
+			$q6 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('att_month', $year_month)->get('pr_attn_monthly');
+			foreach ($q6->result() as $r) { $this->attn_monthly_exists_cache[$r->emp_id] = true; }
+
+			$q7 = $this->db->select('emp_id, shift_duty')->where_in('emp_id', $chunk)->where('shift_log_date', $process_date)->get('pr_emp_shift_log');
+			foreach ($q7->result() as $r) { $this->shift_log_duty_cache[$r->emp_id] = $r->shift_duty; }
+
+			$q8 = $this->db->select('emp_id')->where_in('emp_id', $chunk)->where('start_date', $process_date)->get('pr_leave_trans');
+			foreach ($q8->result() as $r) { $this->leave_emp_cache[$r->emp_id] = true; }
+		}
+	}
 
 	function preload_proxi_ids($grid_emp_id)
 	{
@@ -119,9 +206,10 @@ class Attn_process_model extends CI_Model{
 		$this->file_process_model->ensure_att_table_exists($att_table);
 		$this->att_table_exists_cache[$att_table] = true;
 
-		//PRELOAD PROXI IDS AND DAY PUNCHES INTO MEMORY (AVOIDS THOUSANDS OF FULL-TABLE SCANS)
+		//PRELOAD PROXI IDS, DAY PUNCHES, AND BATCH LOOKUP CACHES INTO MEMORY
 		$this->preload_proxi_ids($grid_emp_id);
 		$this->preload_att_punches_for_date($process_date);
+		$this->preload_batch_caches($process_date, $grid_emp_id);
 
 		//GET ALL EMPLOYEE INCLUDING REGULER,NEW,RESIGN,LEFT,PROMOTED
 		$all_employee = $this->get_all_employee($grid_emp_id);
@@ -131,7 +219,36 @@ class Attn_process_model extends CI_Model{
 		//===================================================
 
 		$i = 0; $j = 0;
-		foreach ($all_employee->result() as $rows){
+		$monthly_status_buckets = array();
+		$eligible_rows = $all_employee->result();
+		$missing_monthly_rows = array();
+		$missing_shift_log_rows = array();
+		foreach ($eligible_rows as $erow) {
+			$eid = $erow->emp_id;
+			if ($this->check_joining($eid, $process_date) && $this->check_resign($eid, $process_date) && $this->check_left($eid, $process_date)) {
+				if (!isset($this->attn_monthly_exists_cache[$eid])) {
+					$missing_monthly_rows[] = array('emp_id' => $eid, 'att_month' => $year_month);
+					$this->attn_monthly_exists_cache[$eid] = true;
+				}
+				if (!isset($this->shift_log_duty_cache[$eid]) && isset($this->emp_shift_default_cache[$eid])) {
+					$missing_shift_log_rows[] = array(
+						'emp_id'         => $eid,
+						'shift_id'       => $this->emp_shift_default_cache[$eid]['shift_id'],
+						'shift_duty'     => $this->emp_shift_default_cache[$eid]['shift_duty'],
+						'shift_log_date' => $att_date
+					);
+					$this->shift_log_duty_cache[$eid] = $this->emp_shift_default_cache[$eid]['shift_duty'];
+				}
+			}
+		}
+		if (!empty($missing_monthly_rows)) {
+			$this->db->insert_batch('pr_attn_monthly', $missing_monthly_rows);
+		}
+		if (!empty($missing_shift_log_rows)) {
+			$this->db->insert_batch('pr_emp_shift_log', $missing_shift_log_rows);
+		}
+
+		foreach ($eligible_rows as $rows){
 			$emp_id			= $rows->emp_id;
 
 			//PROCESS ELIGIBILITY CHECK AFTER JOINING AND BEFORE RESIGN OR LEFT
@@ -199,84 +316,34 @@ class Attn_process_model extends CI_Model{
                     $in_time = $this->time_check_in($process_date, $start_time, $end_time, $att_table, $emp_id);
                     $out_time = $this->time_check_out2($out_start_time, $out_end_time, $att_table, $emp_id);
 
+                    $has_leave = isset($this->leave_emp_cache[$emp_id]);
                     if ($in_time == '' and $out_time == ''){
-					$this->db->select("leave_type");
-					$this->db->where("emp_id",$emp_id);
-					$this->db->where("start_date",$process_date);
-					$query = $this->db->get("pr_leave_trans");
-
-					if($query->num_rows() > 0){
+					if($has_leave){
 						$result[$emp_id] = "L";
-						$ppp = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$ppp);
 					}elseif ($process_date == $holiday){
 						$result[$emp_id] = "H";
-
-						$hhh = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$hhh);
 					}
 					elseif ($process_date == $weekend){
 						$result[$emp_id] = "W";
-						$www = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$www);
 					}else{
-						// echo "hi";
 						$result[$emp_id] = "A";
-
-						$aaa = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$aaa);
 					}
-				}/*elseif($out_time == ''){
-						$result[$emp_id] = "A";
-
-						$aaa = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$aaa);
-				}*/
+				}
 				else{
 					if ($process_date == $weekend){
 						$result[$emp_id] = "W";
-
-						$www = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$www);
 					}elseif ($process_date == $holiday){
 						$result[$emp_id] = "H";
-
-						$hhh = array( $date => $result[$emp_id]);
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("att_month",$year_month);
-						$this->db->update("pr_attn_monthly",$hhh);
 					}else{
-						$this->db->select("leave_type");
-						$this->db->where("emp_id",$emp_id);
-						$this->db->where("start_date",$process_date);
-						$query = $this->db->get("pr_leave_trans");
-						if($query->num_rows() > 0){
+						if($has_leave){
 							$result[$emp_id] = "L";
-							$ppp = array( $date => $result[$emp_id]);
-							$this->db->where("emp_id",$emp_id);
-							$this->db->where("att_month",$year_month);
-							$this->db->update("pr_attn_monthly",$ppp);
 						}else{
 							$result[$emp_id] = "P";
-							$ppp = array( $date => $result[$emp_id]);
-							$this->db->where("emp_id",$emp_id);
-							$this->db->where("att_month",$year_month);
-							$this->db->update("pr_attn_monthly",$ppp);
 						}
 					}
 				}
+				$this->emp_day_status_cache[$emp_id] = $result[$emp_id];
+				$monthly_status_buckets[$result[$emp_id]][] = $emp_id;
 				if($process_date == $weekend || $process_date == $holiday){
 					if($weekend == 1){
 						$status = "W";
@@ -332,6 +399,19 @@ class Attn_process_model extends CI_Model{
 				}
 			}
 		}
+
+		// BULK UPDATE pr_attn_monthly BY STATUS (MAX 5 QUERIES INSTEAD OF N QUERIES)
+		if (!empty($monthly_status_buckets)) {
+			$date_col = "date_$first_d";
+			foreach ($monthly_status_buckets as $st_val => $emp_ids_list) {
+				foreach (array_chunk($emp_ids_list, 500) as $id_chunk) {
+					$this->db->where('att_month', $year_month);
+					$this->db->where_in('emp_id', $id_chunk);
+					$this->db->update('pr_attn_monthly', array($date_col => $st_val));
+				}
+			}
+		}
+
 		return $result;
 	}
 
@@ -980,12 +1060,14 @@ class Attn_process_model extends CI_Model{
 
 	function check_weekend($emp_id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			return isset($this->weekend_emp_cache[$emp_id]);
+		}
 		$this->db->select("emp_id");
 		$this->db->from("pr_work_off");
 		$this->db->where("emp_id", $emp_id);
 		$this->db->where("work_off_date", $att_date);
 		$query = $this->db->get();
-		//echo $this->db->last_query();
 		if($query->num_rows() > 0)
 		{
 			return true;
@@ -997,12 +1079,14 @@ class Attn_process_model extends CI_Model{
 	}
 	function check_holiday($id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			return isset($this->holiday_emp_cache[$id]);
+		}
 		$this->db->select("emp_id");
 		$this->db->from("pr_holiday");
 		$this->db->where("emp_id", $id);
 		$this->db->where("holiday_date", $att_date);
 		$query = $this->db->get();
-		//echo $this->db->last_query();
 		if($query->num_rows() > 0)
 		{
 			return true;
@@ -1022,23 +1106,21 @@ class Attn_process_model extends CI_Model{
 		$ot_count = 0;
 		$late_count = 0;
 
-		$this->db->select("pr_emp_com_info.ot_entitle");
-		$this->db->from("pr_emp_com_info");
-		$this->db->where("pr_emp_com_info.emp_id = '$emp_id'");
-		$query1 = $this->db->get();
-		$row1 = $query1->row();
-		$ot_status  = $row1->ot_entitle;
+		if (isset($this->emp_ot_entitle_cache[$emp_id])) {
+			$ot_status = $this->emp_ot_entitle_cache[$emp_id];
+		} else {
+			$this->db->select("pr_emp_com_info.ot_entitle");
+			$this->db->from("pr_emp_com_info");
+			$this->db->where("pr_emp_com_info.emp_id = '$emp_id'");
+			$query1 = $this->db->get();
+			$row1 = $query1->row();
+			$ot_status  = $row1->ot_entitle;
+		}
 
 		$in_time = '';
 		$out_time = '';
 
 		$emp_shift = $this->emp_shift_check($emp_id, $date);
-
-		$this->db->select("shift_id");
-		$this->db->from("pr_emp_shift_schedule");
-		$this->db->where("sh_type", $emp_shift);
-		$query = $this->db->get();
-		$row = $query->row();
 
 		$schedule = $this->schedule_check($emp_shift);
 		/*print_r($schedule);
@@ -1259,23 +1341,21 @@ class Attn_process_model extends CI_Model{
 		$ot_count = 0;
 		$late_count = 0;
 
-		$this->db->select("pr_emp_com_info.ot_entitle");
-		$this->db->from("pr_emp_com_info");
-		$this->db->where("pr_emp_com_info.emp_id = '$emp_id'");
-		$query1 = $this->db->get();
-		$row1 = $query1->row();
-		$ot_status  = $row1->ot_entitle;
+		if (isset($this->emp_ot_entitle_cache[$emp_id])) {
+			$ot_status = $this->emp_ot_entitle_cache[$emp_id];
+		} else {
+			$this->db->select("pr_emp_com_info.ot_entitle");
+			$this->db->from("pr_emp_com_info");
+			$this->db->where("pr_emp_com_info.emp_id = '$emp_id'");
+			$query1 = $this->db->get();
+			$row1 = $query1->row();
+			$ot_status  = $row1->ot_entitle;
+		}
 
 		$in_time = '';
 		$out_time = '';
 
 		$emp_shift = $this->emp_shift_check($emp_id, $date);
-
-		$this->db->select("shift_id");
-		$this->db->from("pr_emp_shift_schedule");
-		$this->db->where("sh_type", $emp_shift);
-		$query = $this->db->get();
-		$row = $query->row();
 
 		$schedule = $this->schedule_check($emp_shift);
 		//print_r($schedule);
@@ -2041,6 +2121,29 @@ class Attn_process_model extends CI_Model{
 	}
 
 	function emp_shift_check_process($emp_id, $att_date){
+		if ($this->batch_cache_date === $att_date) {
+			if (isset($this->shift_log_duty_cache[$emp_id])) {
+				$shift_duty = $this->shift_log_duty_cache[$emp_id];
+				if (isset($this->shift_schedule_by_id[$shift_duty])) {
+					return $this->shift_schedule_by_id[$shift_duty];
+				}
+			} elseif (isset($this->emp_shift_default_cache[$emp_id])) {
+				$shift_id = $this->emp_shift_default_cache[$emp_id]['shift_id'];
+				$shift_duty = $this->emp_shift_default_cache[$emp_id]['shift_duty'];
+				$data = array(
+					'emp_id'         => $emp_id,
+					'shift_id'       => $shift_id,
+					'shift_duty'     => $shift_duty,
+					'shift_log_date' => $att_date
+				);
+				$this->db->insert("pr_emp_shift_log", $data);
+				$this->shift_log_duty_cache[$emp_id] = $shift_duty;
+				if (isset($this->shift_schedule_by_id[$shift_duty])) {
+					return $this->shift_schedule_by_id[$shift_duty];
+				}
+			}
+		}
+
 		$this->db->select("shift_id, shift_duty");
 		$this->db->from("pr_emp_shift_log");
 		$this->db->where("emp_id", $emp_id);
@@ -2105,13 +2208,32 @@ class Attn_process_model extends CI_Model{
 
 	function schedule_check($emp_shift)
 	{
+		if (isset($this->shift_schedule_by_type[$emp_shift])) {
+			return $this->shift_schedule_by_type[$emp_shift];
+		}
 		$this->db->where("sh_type", $emp_shift);
 		$query = $this->db->get("pr_emp_shift_schedule");
-		return $query->result_array();
+		$res = $query->result_array();
+		$this->shift_schedule_by_type[$emp_shift] = $res;
+		return $res;
 	}
 
 	function emp_shift_check($emp_id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			if (isset($this->shift_log_duty_cache[$emp_id])) {
+				$sd = $this->shift_log_duty_cache[$emp_id];
+				if (isset($this->shift_schedule_by_id[$sd])) {
+					return $this->shift_schedule_by_id[$sd];
+				}
+			} elseif (isset($this->emp_shift_default_cache[$emp_id])) {
+				$sd = $this->emp_shift_default_cache[$emp_id]['shift_duty'];
+				if (isset($this->shift_schedule_by_id[$sd])) {
+					return $this->shift_schedule_by_id[$sd];
+				}
+			}
+		}
+
 		$this->db->select("shift_id, shift_duty");
 		$this->db->from("pr_emp_shift_log");
 		$this->db->where("emp_id", $emp_id);
@@ -2152,6 +2274,9 @@ class Attn_process_model extends CI_Model{
 
 	function present_check($date, $emp_id)
 	{
+		if ($this->batch_cache_date === $date && isset($this->emp_day_status_cache[$emp_id])) {
+			return ($this->emp_day_status_cache[$emp_id] === "P");
+		}
 		//echo $date.'=='.$emp_id;
 		$year  = trim(substr($date,0,4));
 		$month = trim(substr($date,5,2));
@@ -2614,11 +2739,15 @@ class Attn_process_model extends CI_Model{
 
 	function get_setup_attributes($setup_id)
 	{
+		if (isset($this->setup_attr_cache[$setup_id])) {
+			return $this->setup_attr_cache[$setup_id];
+		}
 		$this->db->select('value');
 		$this->db->where("id",$setup_id);
 		$query = $this->db->get('pr_setup');
 		$rows = $query->row();
 		$setup_value = $rows ->value;
+		$this->setup_attr_cache[$setup_id] = $setup_value;
 		return $setup_value;
 	}
 
@@ -2663,17 +2792,20 @@ class Attn_process_model extends CI_Model{
 		$this->db->where("pr_emp_per_info.emp_id = pr_emp_com_info.emp_id");
 		$this->db->where("pr_emp_com_info.emp_desi_id = pr_designation.desig_id");
 		$this->db->where("pr_emp_com_info.emp_shift = pr_emp_shift.shift_id");
+		$this->db->group_by("pr_emp_com_info.emp_id");
 		$this->db->order_by("pr_emp_com_info.emp_id");
 		return $query = $this->db->get();
 	}
 
 	function check_joining($id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			return isset($this->joined_emp_cache[$id]);
+		}
 		$this->db->select('emp_id,emp_join_date');
 		$this->db->where('emp_id',$id);
 		$this->db->where('emp_join_date <=',$att_date);
 		$query = $this->db->get('pr_emp_com_info');
-		//echo $this->db->last_query();
 		if($query->num_rows() > 0)
 		return true;
 		else
@@ -2682,11 +2814,13 @@ class Attn_process_model extends CI_Model{
 
 	function check_resign($id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			return !isset($this->resigned_emp_cache[$id]);
+		}
 		$this->db->select('emp_id,resign_date');
 		$this->db->where('emp_id',$id);
 		$this->db->where('resign_date <',$att_date);
 		$query = $this->db->get('pr_emp_resign_history');
-		//echo $this->db->last_query();
 		if($query->num_rows() == 0)
 		return true;
 		else
@@ -2695,11 +2829,13 @@ class Attn_process_model extends CI_Model{
 
 	function check_left($id, $att_date)
 	{
+		if ($this->batch_cache_date === $att_date) {
+			return !isset($this->left_emp_cache[$id]);
+		}
 		$this->db->select('emp_id,left_date');
 		$this->db->where('emp_id',$id);
 		$this->db->where('left_date <',$att_date);
 		$query = $this->db->get('pr_emp_left_history');
-		//echo $this->db->last_query();
 		if($query->num_rows() == 0)
 		return true;
 		else
@@ -2740,9 +2876,16 @@ class Attn_process_model extends CI_Model{
 
 	function create_row_for_attendance_monthly($emp_id, $process_date)
 	{
-		$year_month = date('Y-m', strtotime($process_date));
-		// $year_month = "$year-month-01";
-		$year_month = $year_month.'-01';
+		$year_month = date('Y-m', strtotime($process_date)) . '-01';
+		if ($this->batch_cache_month === $year_month) {
+			if (isset($this->attn_monthly_exists_cache[$emp_id])) {
+				return;
+			}
+			$data = array("emp_id" => $emp_id, 'att_month' => $year_month);
+			$this->db->insert("pr_attn_monthly", $data);
+			$this->attn_monthly_exists_cache[$emp_id] = true;
+			return;
+		}
 		$this->db->select("emp_id");
 		$this->db->where("emp_id", $emp_id);
 		$this->db->where("att_month",$year_month);

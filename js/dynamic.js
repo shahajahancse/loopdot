@@ -7793,7 +7793,7 @@ function attendance_process(){
    hostname = hostname.substring(0, (hostname.indexOf("index.php") == -1) ? hostname.length : hostname.indexOf("index.php"));
    url = hostname + "index.php/attn_process_con/attn_process/";
 
-   var chunkSize = 50;
+   var chunkSize = 200;
    var chunks = [];
    for (var ci = 0; ci < id_array.length; ci += chunkSize) {
       chunks.push(id_array.slice(ci, ci + chunkSize));
